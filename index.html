@@ -154,6 +154,7 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
       <label class="drop" id="drop"><input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple hidden><span id="dropTxt">Drop your in-game stat screenshots here, or <u>choose files</u>. Main Stats, Sub Stats, PvP and Special screens all work.</span></label>
       <div class="thumbs" id="thumbs"></div>
       <div class="irow"><button class="pri" id="readShots" disabled>Read screenshots</button><button id="clearShots" hidden>Clear screenshots</button><span class="msg mute" id="shotMsg"></span></div>
+      <div class="irow" id="keyRow" hidden><label>Anthropic API key <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…" style="min-width:260px"></label><button id="keySave">Use key</button><button id="keyForget" hidden>Forget key</button><span class="mute sm">Outside Claude, screenshot reading needs your own key from console.anthropic.com. It stays in this browser and is only sent to api.anthropic.com.</span></div>
     </div>
     <div id="howPaste" hidden>
       <textarea id="paste" placeholder="Attack 2951&#10;Defense 20643&#10;Accuracy 682&#10;Block 1539&#10;Endurance 27.6%&#10;Stun Chance 87.4%&#10;Might 14 …"></textarea>
@@ -940,15 +941,15 @@ function rotSim(D,opt){const {I,R,G,cls,O}=D,rand=opt.rand,base=opt.base||D.bT,G
 // one cast: the pieces both the average and the dice use
 function castParts(a,d,cls,name,lv,i,ch){const t=skd(cls,name);if(!t)return null;const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
  const h=hit(a,d),A=a.atk*(1+(a.wdb-d.wdt)/100)+a.pvpAtk,bs=cl((g.backPct??25)/100,0,1),cm=i&&i.charge&&ch!=null?chMult(i,ch):1;
- const frontB=cm*Math.max(0,(A+Math.max(0,v('frontAtk')-w('frontDef')))*t.p/100+f-h.D)*(1+(v('fadb')-w('fadt'))/100),backB=cm*Math.max(0,(A+Math.max(0,v('backAtk')-w('backDef')))*t.p/100+f-h.D)*(1+(v('badb')-w('badt'))/100);
+ const frontB=cm*Math.max(0,(A+v('frontAtk'))*t.p/100+f-h.D-w('frontDef')*S.g.defF)*(1+(v('fadb')-w('fadt'))/100),backB=cm*Math.max(0,(A+v('backAtk'))*t.p/100+f-h.D-w('backDef')*S.g.defF)*(1+(v('badb')-w('badt'))/100);
  const front=1-bs,blkF=i&&i.unblock?0:(front>0?h.blockP/front:0);
- return {frontB,backB,bs,critAdd:cm*Math.max(0,v('critAtk')-w('critDef'))*t.p/100,Bm:Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critP:i&&i.crit?1:h.critP,critX:1.5+(a.cdb-d.cdt)/100,
+ return {frontB,backB,bs,critAdd:cm*(v('critAtk')*t.p/100-w('critDef')*S.g.defF),Bm:Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critP:i&&i.crit?1:h.critP,critX:1.5+(a.cdb-d.cdt)/100,
   dblP:h.dblP,dblX:g.dblX,endP:h.endP,blkF,red:g.blockRed/100,evaP:i&&i.unblock?0:h.evaP,perfP:cl(v('perfect')-w('perfRes'),0,100)/100,r:(g.perfX??10)/100,
   multiP:cl(v('multi')-w('multiRes'),0,100)/100,mX:(g.multiX??33)/100,sc:g.pvpScale/100,restP:restP(a,d),restX:(g.restX??10)/100}}
 function castAvg(p){if(!p)return 0;const body=((1-p.bs)*p.frontB*(1-p.blkF*p.red)+p.bs*p.backB)*(1+p.critP*(p.critX-1))+p.critP*p.critAdd*p.critX*(1-(1-p.bs)*p.blkF*p.red);
  return body*p.Bm*(1+p.dblP*(p.dblX-1))*(1-.5*p.endP)*(1-p.evaP)*(1+p.perfP*p.r)*(1+p.multiP*p.mX)*p.sc}
 function castRoll2(p,R){if(!p||R()<p.evaP)return {x:0,crit:false};const back=R()<p.bs,perf=R()<p.perfP,u=perf?1+p.r:1-p.r+2*p.r*R(),crit=R()<p.critP;
- let x=(back?p.backB:p.frontB)*u+(crit?p.critAdd:0);x*=p.Bm*(crit?p.critX:1)*(R()<p.dblP?p.dblX:1)*(R()<p.endP?.5:1)*(!back&&R()<p.blkF?1-p.red:1)*(R()<p.multiP?1+p.mX:1)*p.sc;
+ let x=Math.max(0,(back?p.backB:p.frontB)*u+(crit?p.critAdd:0));x*=p.Bm*(crit?p.critX:1)*(R()<p.dblP?p.dblX:1)*(R()<p.endP?.5:1)*(!back&&R()<p.blkF?1-p.red:1)*(R()<p.multiP?1+p.mX:1)*p.sc;
  return {x,crit}}
 const castRoll=(p,R)=>castRoll2(p,R).x;
 const castNet=(p,R)=>{const x=castRoll(p,R);return p&&R()<p.restP?x*(1-p.restX):x}; // after their Restoration heal
@@ -1194,8 +1195,8 @@ const nrm=x=>x.toLowerCase().replace(/[^a-z]/g,'');const SKN={};for(const c in S
 const skd=(cls,name)=>SKN[cls]&&SKN[cls][nrm(name)];
 function skillHit(a,d,cls,name,lv){const t=skd(cls,name);if(!t)return null;const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
  const h=hit(a,d),A=a.atk*(1+(a.wdb-d.wdt)/100)+a.pvpAtk,Bm=Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critX=1.5+(a.cdb-d.cdt)/100,bs=cl((g.backPct??25)/100,0,1);
- const frontB=Math.max(0,(A+Math.max(0,v('frontAtk')-w('frontDef')))*t.p/100+f-h.D)*(1+(v('fadb')-w('fadt'))/100),backB=Math.max(0,(A+Math.max(0,v('backAtk')-w('backDef')))*t.p/100+f-h.D)*(1+(v('badb')-w('badt'))/100);
- const base=(1-bs)*frontB+bs*backB+h.critP*Math.max(0,v('critAtk')-w('critDef'))*t.p/100;
+ const frontB=Math.max(0,(A+v('frontAtk'))*t.p/100+f-h.D-w('frontDef')*g.defF)*(1+(v('fadb')-w('fadt'))/100),backB=Math.max(0,(A+v('backAtk'))*t.p/100+f-h.D-w('backDef')*g.defF)*(1+(v('badb')-w('badt'))/100);
+ const noCrit=(1-bs)*frontB+bs*backB,base=Math.max(0,noCrit+h.critP*(v('critAtk')*t.p/100-w('critDef')*g.defF));
  const perfF=1+cl(v('perfect')-w('perfRes'),0,100)/100*(g.perfX??10)/100,multiF=1+cl(v('multi')-w('multiRes'),0,100)/100*(g.multiX??33)/100;
  return {avg:base*Bm*(1+h.critP*(critX-1))*(1+h.dblP*(g.dblX-1))*(1-.5*h.endP)*(1-g.blockRed/100*h.blockP)*(1-h.evaP)*perfF*multiF*g.pvpScale/100,raw:base};}
 function skillRows(sk,a,d){const c=CLASSDATA[sk.cls];if(!SKDMG[sk.cls])return [];const L=[];
@@ -1397,9 +1398,16 @@ function render(){
  const H=[['Damage that gets through to you',thru(O,N),thru(O,T),false,PU],['Your damage that gets through to them',thru(N,O),thru(T,O),true,PU],[`${smN.name} lands`,land(N,O,'h',smN.ch,smN.name),land(T,O,'h',smT.ch,smT.name),true,PU],['Their 50% stun lands on you',land(O,N,'h',50),land(O,T,'h',50),false,PU]];
  document.getElementById('head').innerHTML=H.map(h=>dot(h[0],h[1],h[2],h[3],h[4])).join('');
  const v=[],rel=(a,b)=>r1(Math.abs(b/a-1)*100)+'%',mv=h=>Math.abs(h[2]-h[1])>=.05;
- if(mv(H[0]))v.push([H[0][2]<H[0][1],`You take <b>${rel(H[0][1],H[0][2])} ${H[0][2]<H[0][1]?'less':'more'} damage</b> (${r1(H[0][1])} → ${r1(H[0][2])} of every 1,000 gets through).`]);
+ const dsum=(rows)=>rows.reduce((x,y)=>x+y.v,0),myN=dsum(skillRows(S.sk.now,N,O)),myT=dsum(skillRows(S.cmp?S.sk.tr:S.sk.now,T,O)),thN=dsum(oppRows(O,N)),thT=dsum(oppRows(O,T)),big=(a,b)=>a>0&&Math.abs(b/a-1)>=.0005;
+ if(big(thN,thT))v.push([thT<thN,`You take <b>${rel(thN,thT)} ${thT<thN?'less':'more'} damage</b> from their skills${mv(H[0])?` (${r1(H[0][1])} → ${r1(H[0][2])} of every 1,000 gets past your defenses)`:''}.`]);
+ else if(mv(H[0]))v.push([H[0][2]<H[0][1],`You take <b>${rel(H[0][1],H[0][2])} ${H[0][2]<H[0][1]?'less':'more'} damage</b> (${r1(H[0][1])} → ${r1(H[0][2])} of every 1,000 gets through).`]);
  {const a1=heal(O,N),b1=heal(O,T);if(Math.abs(b1-a1)>=.05)v.push([b1>a1,`Restoration heals back <b>${r1(a1)} → ${r1(b1)}</b> of every 1,000 they send.`])}
- if(mv(H[1]))v.push([H[1][2]>H[1][1],`Your hits deal <b>${rel(H[1][1],H[1][2])} ${H[1][2]>H[1][1]?'more':'less'} damage</b> through their defenses.`]);
+ if(big(myN,myT))v.push([myT>myN,`Your skills deal <b>${rel(myN,myT)} ${myT>myN?'more':'less'} damage</b> to them${mv(H[1])?`; of that, their defenses now let <b>${r1(H[1][1])} → ${r1(H[1][2])}</b> of every 1,000 through`:''}.`]);
+ else if(mv(H[1]))v.push([H[1][2]>H[1][1],`Your hits deal <b>${rel(H[1][1],H[1][2])} ${H[1][2]>H[1][1]?'more':'less'} damage</b> through their defenses.`]);
+ // stats you changed that move nothing against this opponent (e.g. Accuracy past their Evasion and Block, Crit Hit Resist while their crit is at the cap)
+ if(S.cmp){const sig=(a,s2)=>[dsum(skillRows(S.sk.now,a,O)),dsum(oppRows(O,a)),thru(a,O),thru(O,a),land(a,O,'h',50),land(a,O,'o',50),land(O,a,'h',50),land(O,a,'o',50),heal(O,a),heal(a,O)].join('|');const b0=sig(N),dead=[];
+  for(const st of ST){const k=st[0];if(/^(hp|cdr)$/.test(k)||Math.abs((T[k]||0)-(N[k]||0))<1e-9)continue;if(sig({...N,[k]:T[k]})===b0)dead.push(st[1])}
+  if(dead.length)v.push([false,`No effect against this opponent: <b>${dead.map(esc).join(', ')}</b> (already past what they have, or at the cap).`])}
  if(mv(H[2]))v.push([H[2][2]>H[2][1],`Your stuns land <b>${H[2][2]>H[2][1]?'more':'less'} often</b>: ${esc(smN.name)} ${r1(H[2][1])} → ${r1(H[2][2])} of every 1,000 tries.`]);
  if(mv(H[3]))v.push([H[3][2]<H[3][1],`You get stunned <b>${H[3][2]<H[3][1]?'less':'more'} often</b>: ${r1(H[3][1])} → ${r1(H[3][2])} of every 1,000 for a 50% stun.`]);
  const cn=ccT.filter(c=>!ccN.some(x=>x.name===c.name)),cg=ccN.filter(c=>!ccT.some(x=>x.name===c.name));
@@ -1581,7 +1589,7 @@ const drop=document.getElementById('drop'),files=document.getElementById('files'
 function addFiles(list){for(const f of list)if(/^image\/(png|jpeg|webp)$/.test(f.type)&&IMP.files.length<6)IMP.files.push(f);drawThumbs()}
 function drawThumbs(){const th=document.getElementById('thumbs');for(const u of th.querySelectorAll('img'))URL.revokeObjectURL(u.src);th.innerHTML='';
  IMP.files.forEach((f,i)=>{const w=document.createElement('div');w.className='th';const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Screenshot to read';const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove screenshot '+(i+1));x.onclick=()=>{IMP.files.splice(i,1);drawThumbs()};w.append(im,x);th.append(w)});
- document.getElementById('readShots').disabled=!IMP.files.length||!sample;document.getElementById('clearShots').hidden=!IMP.files.length;
+ document.getElementById('readShots').disabled=!IMP.files.length||(!sample&&IMP.what==='skills');document.getElementById('clearShots').hidden=!IMP.files.length;
  document.getElementById('shotMsg').textContent=IMP.files.length?IMP.files.length+' screenshot'+(IMP.files.length>1?'s':'')+' ready'+(IMP.files.length>=6?' (6 is the most at once).':'.'):''}
 document.getElementById('clearShots').onclick=()=>{IMP.files=[];files.value='';drawThumbs();document.getElementById('found').innerHTML=''};
 files.addEventListener('change',()=>{addFiles(files.files);files.value=''});
@@ -1634,7 +1642,7 @@ function applySk(){const f=IMP.sk;if(!f)return;const w=IMP.to==='tr'?'tr':'now';
  skillsEd();refreshTry();render();
  document.getElementById('found').innerHTML=`<p class="msg good">Applied ${n} skills to ${w==='now'?'your Now build':'your Try build'}.</p>`}
 async function readShots(){
- const btn=document.getElementById('readShots'),msg=document.getElementById('shotMsg');if(!sample)return;
+ const btn=document.getElementById('readShots'),msg=document.getElementById('shotMsg');if(!sample){if(IMP.what!=='skills')return ocrShots(btn,msg);return}
  btn.disabled=true;msg.textContent='Reading your screenshots…';
  try{
   if(IMP.what==='skills'){await readSkillShots();msg.textContent='';btn.disabled=false;return}
@@ -1642,11 +1650,39 @@ async function readShots(){
   const v=await sample.json(prompt,{images:IMP.files,modelTier:'default'});
   const f={};for(const k in v){const n=parseFloat(v[k]);if((SD[k]||AD[k])&&isFinite(n))f[k]=Math.abs(n)}
   showFound(f,'shot');msg.textContent='';
- }catch(err){msg.textContent=err&&err.code==='rate_limited'?'Too many requests just now; try again in a minute.':err&&err.code==='not_granted'?'Screenshot reading was not allowed. You can paste text instead.':'Could not read the screenshots. Try clearer images, or paste text instead.'}
+ }catch(err){msg.textContent=err&&err.code==='rate_limited'?'Too many requests just now; try again in a minute.':err&&err.code==='not_granted'?(window.claude?'Screenshot reading was not allowed. You can paste text instead.':'Your API key was refused. Check it at console.anthropic.com, or paste text instead.'):'Could not read the screenshots. Try clearer images, or paste text instead.'}
  btn.disabled=false;
 }
+// Outside Claude (GitHub Pages etc.) there's no built-in reader: fall back to the Anthropic API with the user's own key.
+const LSK='aion2-api-key',getKey=()=>{try{return localStorage.getItem(LSK)||''}catch(e){return ''}};
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+const apiSample=key=>({async json(prompt,{images=[]}={}){
+ const content=[...await Promise.all(images.map(async f=>({type:'image',source:{type:'base64',media_type:f.type,data:await b64(f)}}))),{type:'text',text:prompt+'\nReply with the JSON only, no code fences.'}];
+ const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:4000,messages:[{role:'user',content}]})});
+ if(!res.ok){const e=new Error('api '+res.status);e.code=res.status===429?'rate_limited':res.status===401||res.status===403?'not_granted':'error';throw e}
+ const j=await res.json(),t=(j.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('');const m=t.match(/[\[{][\s\S]*[\]}]/);if(!m)throw new Error('no json');return JSON.parse(m[0])}});
+// Free fallback with no key: text recognition (Tesseract.js) in your browser, then the same reader as Paste text. Stat screenshots only.
+let TESS=null;const loadTess=()=>TESS||(TESS=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';sc.onload=()=>ok(window.Tesseract);sc.onerror=()=>{TESS=null;no(new Error('load'))};document.head.appendChild(sc)}));
+// game text is light on dark: enlarge 2×, grey, invert, raise contrast, so the reader sees dark text on white
+const prepShot=f=>new Promise((ok,no)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(3,Math.max(1,2000/im.width)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,c.height);
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4)sum+=.3*p[i]+.59*p[i+1]+.11*p[i+2];const dark=sum/(p.length/4)<128;
+ for(let i=0;i<p.length;i+=4){let g=.3*p[i]+.59*p[i+1]+.11*p[i+2];if(dark)g=255-g;g=g<150?Math.max(0,g*.6-20):255;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);URL.revokeObjectURL(u);ok(c)};im.onerror=no;im.src=u});
+async function ocrShots(btn,msg){btn.disabled=true;msg.textContent='Loading the text reader (first time only)…';
+ try{const T=await loadTess(),w=await T.createWorker('eng');let txt='';
+  for(let i=0;i<IMP.files.length;i++){msg.textContent=`Reading screenshot ${i+1} of ${IMP.files.length}…`;const c=await prepShot(IMP.files[i]);const r=await w.recognize(c);txt+=r.data.text+'\n'}
+  await w.terminate();
+  // fix common misreads in numbers (O→0, l/I→1) when they sit inside a number
+  txt=txt.replace(/(\d)[Oo](?=[\d,.%])/g,'$10').replace(/(\d)[lI|](?=[\d,.%])/g,'$11').replace(/(\d) ,(\d)/g,'$1,$2');
+  const f=parseText(txt);showFound(f,'shot');msg.textContent=Object.keys(f).length?'Read on your device without AI: check each number before applying.':'';
+  if(!Object.keys(f).length)document.getElementById('found').insertAdjacentHTML('beforeend','<p class="mute sm">Tip: crop to just the stat list and use full-size screenshots. Or paste the text instead.</p>')}
+ catch(e){msg.textContent=e&&e.message==='load'?'Could not load the text reader. Check your connection, or paste text instead.':'Could not read the screenshots. Try a tighter crop, or paste text instead.'}
+ btn.disabled=false}
+function useKey(k){const kr=document.getElementById('keyRow');sample=k?apiSample(k):null;document.getElementById('keyForget').hidden=!k;document.getElementById('apiKey').value=k?'••••••••'+k.slice(-4):'';
+ document.getElementById('shotMsg').textContent=k?'Using your API key.':'Stat screenshots are read on your device for free (check the numbers). For skill screenshots, or better accuracy, add an Anthropic API key below.';kr.hidden=false;addFiles([])}
 (async()=>{try{const c=window.claude&&await window.claude.use('sample');if(c){const lim=await c.limits().catch(()=>null);if(!lim||lim.images){sample=c;addFiles([])}}}catch(e){}
- if(!sample)document.getElementById('shotMsg').textContent='Screenshot reading isn\'t available in this view. Use Paste text instead.'})();
+ if(!sample){useKey(getKey());
+  document.getElementById('keySave').onclick=()=>{const v=document.getElementById('apiKey').value.trim();if(!v||v.startsWith('••'))return;try{localStorage.setItem(LSK,v)}catch(e){}useKey(v)};
+  document.getElementById('keyForget').onclick=()=>{try{localStorage.removeItem(LSK)}catch(e){}useKey('')}}})();
 
 // ---------- start ----------
 const opts=Object.keys(PRE).map(k=>`<option>${esc(k)}</option>`).join('');
