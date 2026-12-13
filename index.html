@@ -59,27 +59,37 @@ details.gs>summary small{display:block;color:var(--mute);font-size:13px}
   <div class="top">
     <div>
       <h1>Aion 2 damage calculator 3.3</h1>
-      <div class="seg views" role="tablist" aria-label="Page"><button data-view="calc" aria-pressed="true">Calculator</button><button data-view="rot" aria-pressed="false">Rotation</button></div>
-      <ol class="steps"><li><b>1.</b> Import or type your stats into <b>Now</b></li><li><b>2.</b> Change stats, attributes or skills in <b>Try</b></li><li><b>3.</b> Read <b>What your changes do</b></li></ol>
+      <div class="seg views" role="tablist" aria-label="Page"><button data-view="calc" aria-pressed="true">PvP</button><button data-view="pve" aria-pressed="false">PvE · Ludra</button></div>
+      <ol class="steps"><li><b>1.</b> <b>Load stats</b> from screenshots or text into <b>Now</b></li><li><b>2.</b> Change stats, skills or gear in <b>Try</b> from the bar at the bottom</li><li><b>3.</b> Read the results on <b>PvP</b> or <b>PvE</b></li></ol>
     </div>
     <div class="pick">
       <label class="sw"><input type="checkbox" id="cmpT" role="switch"><span class="knob" aria-hidden="true"></span><span>Compare with a <b>Try</b> build</span></label>
+      <label class="hcls mute">Class <select id="hCls" aria-label="Your class"></select></label>
+      <span class="seg gwho" id="gWho" role="group" aria-label="Build you are editing"><span class="mute">Editing</span><button data-gwho="now" aria-pressed="false">Now</button><button data-gwho="tr" aria-pressed="true">Try</button></span>
       <span class="seg msw" role="group" aria-label="Fight type"><span class="mute">Buff values for</span><button data-mode="pvp" aria-pressed="true">PvP</button><button data-mode="pve" aria-pressed="false">PvE</button></span>
-      <button id="openImp" class="pri">Import stats</button>
+      <span class="svb"><input id="svName" placeholder="Name this build" aria-label="Name for the saved build" maxlength="40"><button id="svNow">Save Now</button><button id="svTry" class="try">Save Try</button><select id="svLoad" aria-label="Load a saved build"><option value="">Saved builds…</option></select></span>
+      <button id="openImp" class="pri">Load stats</button>
       <button id="resetAll" title="Clear everything and start over">Reset</button>
     </div>
   </div>
 </header>
 
 <style>
-.fbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}.fbs button{display:grid;gap:2px;text-align:left;padding:8px 10px;min-height:44px}.fbs button small{font-size:13px;color:var(--mute);font-weight:400}.fbs button[aria-pressed=true]{border-color:var(--gold);background:rgba(240,196,94,.14)}.fbs button[aria-pressed=true] b{color:var(--gold)}
-body[data-view=rot] .v-calc{display:none!important}body:not([data-view=rot]) .v-rot{display:none!important}
+.fbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px;margin-top:6px}.fbs button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 6px;align-content:start;text-align:left;padding:5px 8px;min-height:40px;line-height:1.25}.fbs button b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fbs button em{font-style:normal;font-size:11px;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:0 6px;align-self:center;white-space:nowrap}.fbs button .fbd{grid-column:1/-1;font-size:11.5px;font-weight:700;margin-top:1px}.fbd .gd{color:var(--good)}.fbd .bd{color:var(--bad)}.fbs button small{grid-column:1/-1;font-size:12px;color:var(--mute);font-weight:400;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.fbs button[aria-pressed=true]{border-color:var(--gold);background:rgba(240,196,94,.14)}.fbs button[aria-pressed=true] b{color:var(--gold)}.fbs button[aria-pressed=true] small{color:var(--ink)}
+body[data-view=rot] .v-calc,body[data-view=pve] .v-calc{display:none!important}body:not([data-view=rot]) .v-rot{display:none!important}body:not([data-view=pve]) .v-pve{display:none!important}body[data-view=pve] .oppc{display:none!important}
+body.solo .gwho,body.solo #svTry{display:none}.hcls,.pick .hcls{display:inline-flex;align-items:center;gap:6px;font-size:14px}.hcls select{min-height:36px}.svb{display:inline-flex;flex-wrap:wrap;gap:4px;align-items:center}.svb input{min-height:36px;width:150px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}.svb button,.svb select{min-height:36px}.gwho{display:inline-flex;align-items:center;gap:4px}.gwho button{min-height:34px;padding:2px 14px}.gwho button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.pvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.pvg .card{padding:12px}.pvg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--mute);margin:4px 0}.pvg input[type=number]{width:96px;min-height:34px;text-align:right}.pvg select{min-height:34px}.pbd{font-size:12px;font-weight:700;white-space:nowrap}.pbd.gd{color:var(--good)}.pbd.bd{color:var(--bad)}.arcb{margin-top:8px}.arcr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;padding:4px 0;border-top:1px solid var(--line);font-size:14px}.arcr .seg button{min-height:30px;padding:0 10px;font-size:13px}
+.cal{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:2px 0 6px}.cal input{width:60px!important;min-height:30px}.cal button{min-height:30px;padding:0 10px}.lnk{background:none;border:0;color:var(--cy);padding:0;min-height:0;font-size:12px;cursor:pointer;text-decoration:underline}
+.pbl{display:grid;gap:4px 8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,540px),1fr))}.pbr{display:grid;grid-template-columns:minmax(140px,1.3fr) minmax(120px,1fr) 104px minmax(110px,1fr);gap:2px 8px;align-items:center;padding:3px 8px;border:1px solid var(--line);border-radius:8px}.pbr.on{border-color:var(--gold);background:rgba(240,196,94,.08)}.pbr small{display:block;font-size:12px;color:var(--mute);line-height:1.2}.pbv small,.pbu small{white-space:nowrap}.pbn{display:flex!important;gap:8px;align-items:center;justify-content:flex-start!important;margin:0!important;color:var(--ink)!important}.pbn b{font-size:14px}.pbv,.pbu{display:flex;align-items:center;gap:4px}.pbv input,.pbu input{width:62px!important;min-height:30px!important}.pbs{display:flex!important;gap:4px;align-items:center;justify-content:flex-start!important;margin:0!important}.pbc{grid-column:1/-1}@media(max-width:700px){.pbr{grid-template-columns:1fr 1fr}}
+.pvex{display:grid;grid-template-columns:1fr 90px 90px;gap:4px 8px;align-items:center;font-size:14px}.pvex input{width:100%;min-height:32px;text-align:right}.pvbig{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0}.pvbig div{flex:1 1 180px;border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pvbig b{display:block;font-size:22px;color:var(--ink)}
 .views{margin-top:8px}.rmode{margin:0 0 10px}.seg.sm button{min-height:32px;padding:0 10px;font-size:13px}
 .rpri{display:flex;flex-direction:column;gap:6px}.rp{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.rp.off{opacity:.6}.rp small{color:var(--mute);font-size:12px}.rpb{margin-left:auto;display:flex;gap:4px}.rpb button{min-height:34px;min-width:38px}
 .ritem.chg{border-style:double;border-width:3px}.ritem em{font-style:normal;color:var(--cy)}
 .chin input{width:64px;min-height:32px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);padding:0 6px;margin-left:4px}.chin{font-size:13px;color:var(--mute)}
 .rpal{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.rchip{display:flex;flex-direction:column;align-items:flex-start;text-align:left;cursor:grab;padding:6px 10px;min-height:44px}.rchip small{color:var(--mute);font-size:11px;font-weight:400}.rchip.nod{opacity:.7}
 .rset{gap:12px;flex-wrap:wrap}.rset input,.rsel input{width:70px;min-height:36px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--ink);padding:0 6px;margin-left:4px}
+.cap button{min-height:36px}
+.rzoom{display:flex;align-items:center;gap:6px;margin-top:8px}.rzoom button{min-height:30px;min-width:34px;padding:0 8px}
 .rscroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg);margin-top:8px;padding:6px 0 4px}.rbar{position:relative;margin-left:8px}
 .rwin{position:absolute;height:15px;border:1px solid;border-radius:4px;font-size:10px;line-height:13px;overflow:hidden;white-space:nowrap;padding:0 4px;color:var(--ink)}
 .rlane{position:absolute;left:0;right:0;height:44px;background:var(--panel);border-radius:6px}
@@ -134,6 +144,22 @@ body[data-view=rot] .v-calc{display:none!important}body:not([data-view=rot]) .v-
 </section>
 <style>
 #imp{display:none;margin-bottom:16px}#imp.on{display:block}
+.rp[draggable=true]{cursor:grab}.rp.drg{opacity:.4}.rp.dov{box-shadow:0 -3px 0 var(--gold)}.rp.dovb{box-shadow:0 3px 0 var(--gold)}
+.rtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;border-bottom:1px solid var(--line);padding-bottom:8px}.rtabs button{min-height:38px;padding:0 14px;font-size:15px}.rtabs button[aria-selected=true]{border-color:var(--gold);color:var(--gold);background:rgba(240,196,94,.12)}
+.rpan[hidden]{display:none!important}.rpan #mitBox h2,.rpan #ctrBox h2{font-size:20px;margin-top:4px}
+#vfloat{position:fixed;left:50%;transform:translateX(-50%);bottom:var(--dockH,54px);width:min(1240px,100vw);z-index:17;background:rgba(18,22,30,.97);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:8px 18px 6px;box-shadow:0 -8px 24px rgba(0,0,0,.45)}
+#vfloat .vfk{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:17px;line-height:1.4}#vfloat .vfk span{color:var(--mute);white-space:nowrap}#vfloat .vfk b{color:var(--ink);margin-left:6px}#vfloat .vfk i{font-style:normal;color:var(--mute);font-size:14px;margin-left:4px}body.shopen #vfloat{bottom:calc(var(--dockH,54px) + 62vh)}body.shopen #sheet.big~#vfloat,#sheet.big+nav+#vfloat{display:none}
+#vfloat h2{font-size:15px;margin:0 0 2px;letter-spacing:.06em}#vfloat .verdict{font-size:17px;line-height:1.4;margin:0}#vfloat .verdict li{padding:2px 0;border:0}
+#fbar{position:fixed;top:0;left:50%;transform:translateX(-50%);width:min(1240px,100vw);z-index:18;background:rgba(20,24,32,.97);border:1px solid var(--line);border-top:0;border-radius:0 0 12px 12px;padding:6px 14px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;gap:14px;align-items:center;font-size:14px}#fbar[hidden]{display:none}#fbar .ft{color:var(--gold);font-weight:700;white-space:nowrap}#fbar ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:1px;min-width:0}#fbar li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#fbar .fk{display:flex;flex-wrap:wrap;gap:4px 18px}#fbar .fk span{color:var(--mute);white-space:nowrap}#fbar .fk b{color:var(--ink);margin-left:5px}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;padding:6px 8px;background:var(--panel);border-top:1px solid var(--line);box-shadow:0 -6px 18px rgba(0,0,0,.35)}
+#dock button{min-height:40px;padding:0 14px;font-size:15px}#dock button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:rgba(240,196,94,.12)}#dock button.pri[aria-pressed=true]{color:#1a1408;background:var(--gold)}
+#sheet{position:fixed;left:50%;transform:translateX(-50%);width:min(1240px,100vw);bottom:var(--dockH,54px);height:62vh;z-index:19;background:var(--panel);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.5)}
+#sheet[hidden]{display:none}#sheet.big{height:calc(100vh - var(--dockH,54px) - 12px)}
+#sheet .shh{display:flex;align-items:center;gap:10px;padding:8px 14px;border-bottom:1px solid var(--line)}#sheet .shh b{font-size:18px;color:var(--gold)}#sheet .shh button{min-height:36px}
+#sheet .shb{overflow:auto;padding:12px 16px 24px;flex:1}#sheet .shb>[hidden]{display:none!important}#sheet #imp{display:block;margin:0;border:0;padding:0;background:transparent;box-shadow:none}#sheet #rotCard{border:0;padding:0;background:transparent;box-shadow:none}
+body{padding-bottom:calc(var(--dockH,54px) + var(--vfH,0px) + 16px)}body.shopen{padding-bottom:calc(62vh + var(--dockH,54px) + var(--vfH,0px) + 16px)}
+.bar{bottom:var(--dockH,54px)!important}@media(max-width:999px){body{padding-bottom:calc(var(--dockH,54px) + 80px)}}
+
 .seg{display:inline-flex;gap:4px;background:var(--track);border-radius:10px;padding:4px}
 .seg button{border:0;background:transparent;min-height:38px}.seg button[aria-pressed=true]{background:var(--panel2);color:var(--gold);font-weight:700;box-shadow:0 1px 2px #0006}
 .irow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
@@ -152,12 +178,21 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
       <div class="seg" id="impTo"><button data-to="now" aria-pressed="true">My Now build</button><button data-to="tr" aria-pressed="false">My Try build</button><button data-to="opp" aria-pressed="false">Opponent</button></div>
     </div>
     <div class="irow"><span class="mute">What's in them</span><div class="seg" id="impWhat"><button data-what="stats" aria-pressed="true">Stats</button><button data-what="skills" aria-pressed="false">Skills</button></div></div>
-    <div class="irow"><div class="seg" id="impHow"><button data-how="shot" aria-pressed="true">Screenshots</button><button data-how="paste" aria-pressed="false">Paste text</button></div></div>
+    <div class="irow"><div class="seg" id="impHow"><button data-how="shot" aria-pressed="true">Screenshots</button><button data-how="paste" aria-pressed="false">Paste text</button><button data-how="flex" aria-pressed="false">AionFlex build code</button></div></div>
     <div id="howShot">
       <label class="drop" id="drop"><input type="file" id="files" accept="image/png,image/jpeg,image/webp" multiple hidden><span id="dropTxt">Drop your in-game stat screenshots here, or <u>choose files</u>. Main Stats, Sub Stats, PvP and Special screens all work.</span></label>
+      <div class="irow cap"><button id="capShare">Share the game window</button><button id="capGrab" disabled>Grab now</button><button id="capGrab5" disabled>Grab in 5s</button><button id="capStop" hidden>Stop sharing</button><span class="msg mute" id="capMsg">Or press Win+Shift+S in game, then Ctrl+V here.</span></div>
+      <video id="capVid" muted playsinline hidden></video>
       <div class="thumbs" id="thumbs"></div>
       <div class="irow"><button class="pri" id="readShots" disabled>Read screenshots</button><button id="clearShots" hidden>Clear screenshots</button><span class="msg mute" id="shotMsg"></span></div>
       <div class="irow" id="keyRow" hidden><label>Anthropic API key <input type="password" id="apiKey" autocomplete="off" placeholder="sk-ant-…" style="min-width:260px"></label><button id="keySave">Use key</button><button id="keyForget" hidden>Forget key</button><span class="mute sm">Outside Claude, screenshot reading needs your own key from console.anthropic.com. It stays in this browser and is only sent to api.anthropic.com.</span></div>
+    </div>
+    <div id="howFlex" hidden>
+      <ol class="note" style="margin:0 0 8px 18px;padding:0"><li>Open your character on <a href="https://aionflex.gg/" target="_blank" rel="noopener">AionFlex</a>.</li><li>Export the build and copy the code. It starts with <code>af1.</code></li><li>Paste it here. It fills skill levels, specialties, equipped stigmas and passives.</li></ol>
+      <textarea id="flexCode" placeholder="af1.…" spellcheck="false" style="min-height:90px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+      <div class="irow"><label class="sm"><input type="checkbox" id="flexGear" checked> Add the +levels from gear (arcana, accessories)</label></div>
+      <div class="irow"><button class="pri" id="readFlex">Import code</button><span class="msg mute" id="flexMsg">Decoded here in your browser; nothing is sent anywhere.</span></div>
+      <p class="mute sm" style="margin:0">The code has no stat totals (only gear item and stat IDs), so use screenshots or pasted text for stats.</p>
     </div>
     <div id="howPaste" hidden>
       <textarea id="paste" placeholder="Attack 2951&#10;Defense 20643&#10;Accuracy 682&#10;Block 1539&#10;Endurance 27.6%&#10;Stun Chance 87.4%&#10;Might 14 …"></textarea>
@@ -169,8 +204,8 @@ textarea{width:100%;min-height:150px;border:1px solid var(--line);border-radius:
 </section>
 
 <style>
-.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(min-width:1000px){.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}.main.solo1{grid-template-columns:minmax(0,1fr)}
+
 @media(max-width:999px){.main{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:4px -20px 12px;padding:0 20px;overflow-x:auto}
 .tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;min-height:46px;font-weight:600;color:var(--mute);flex:none}
@@ -204,6 +239,22 @@ details.g>summary small{font-weight:600;color:var(--gold);margin-left:8px}
 .spec em{font-style:normal;flex:none;font-weight:700;font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 5px;margin-top:1px}
 .spec[aria-pressed=true]{border-color:var(--gold);background:var(--try);color:var(--ink)}.spec[aria-pressed=true] em{color:#1a1408;background:var(--gold);border-color:var(--gold)}
 .spec.lock{opacity:.4}.spec.auto{cursor:default}
+.skg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px;margin-top:8px;align-items:start}
+.skt{border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.skt.off{opacity:.55}.skt.open{grid-column:1/-1}
+.skb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;text-align:left;padding:8px 10px;border:0;border-radius:0;background:transparent;min-height:0;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.skb:hover{background:var(--panel2)}.skb:active{background:var(--try)}
+.skb .skn{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.skb .skl{font-weight:700;font-size:14px;color:#1a1408;background:var(--gold);border-radius:999px;padding:0 9px;align-self:center;font-variant-numeric:tabular-nums}
+.skt.off .skl{background:var(--line);color:var(--mute)}
+.skb small{grid-column:1/-1;font-size:12px;color:var(--mute);line-height:1.3}
+.skb .sks{color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.spd{display:flex;gap:4px;align-items:center;padding:0 10px 8px;flex-wrap:wrap}
+.spd .sp{min-width:28px;min-height:30px;padding:0 5px;font-size:13px;font-weight:700;border-radius:8px;border:1px solid var(--line);background:var(--panel)}
+.spd .sp[aria-pressed=true]{background:var(--gold);color:#1a1408;border-color:var(--gold)}.spd .sp:disabled{opacity:.35}
+.spd .sp.auto{cursor:default}.spd .more{margin-left:auto;min-height:30px;padding:0 8px;font-size:12px;white-space:nowrap}
+.spd .cnt{font-size:12px;color:var(--mute);margin-right:2px}
+.skt .specs{padding:0 10px 10px;margin-top:0}.skt .pcb{margin:0 10px 8px}
 .buffs{margin-top:10px}.buffs .chk{font-size:14px}
 .note{font-size:14px;color:var(--mute);background:var(--panel2);border-radius:10px;padding:10px 12px;margin:8px 0}
 </style>
@@ -232,6 +283,11 @@ table.chg td{padding:6px 4px;border-bottom:1px solid var(--line);font-variant-nu
 table.chg td:nth-child(2),table.chg td:nth-child(3){text-align:right;white-space:nowrap}
 table.chg small{display:block;color:var(--mute);font-size:13px}
 </style>
+<section class="band wrap v-pve" aria-labelledby="pveH">
+  <div class="card"><h2 id="pveH">Ludra damage (PvE)</h2>
+   <p class="note" style="margin-top:0">Your damage on Eternal Ludra (Abyssal Forge) using the tested PvE formula: (Attack × skill % + skill flat − (boss Defense − your Penetration) ÷ 10) × damage boosts × crit × Double × Perfect × Multi-Hit × position × party buffs. Ludra's 10,000 Defense matches your Ludra parses (about 850 flat taken off each hit at 1,500 Penetration). Your skills, levels, specialties and rotation come from the other tabs; PvE-only stats go below.</p>
+   <div id="pveBox"></div></div>
+</section>
 <section class="band wrap v-rot" style="padding-top:0">
   <section class="card" id="rotCard" aria-labelledby="rotH">
     <h2 id="rotH">Rotation</h2>
@@ -240,8 +296,8 @@ table.chg small{display:block;color:var(--mute);font-size:13px}
   </section>
 </section>
 <main class="band wrap v-calc" style="padding-top:0">
-  <div class="main">
-    <section class="card">
+  <div class="main solo1">
+    <section class="card" id="edCard" hidden>
       <div class="tabs" role="tablist" id="tabs">
         <button role="tab" data-tab="quick" aria-selected="true">Sliders</button>
         <button role="tab" data-tab="stats" aria-selected="false">Stats</button>
@@ -276,23 +332,40 @@ table.chg small{display:block;color:var(--mute);font-size:13px}
         <div id="skEd"></div>
       </div>
     </section>
-    <aside class="card side" aria-live="polite">
-      <h2 id="resH">What your changes do</h2>
-      <ul class="verdict" id="verdict"></ul>
-      <div id="head" hidden></div>
-      <div id="fbBox"></div>
-      <div id="charts"></div>
-      <div class="cc"><div class="cct"><b id="curveT">What a stat does on its own</b><span class="mute">out of every 1,000, everything else held at Try</span></div><div class="fig" style="min-height:220px"><svg id="curve"></svg></div><div class="legend" id="curveL"></div></div>
+    <aside class="card side">
+      <div class="rtabs" role="tablist" aria-label="Results"><button data-rtab="dmg" aria-selected="true">Damage</button><button data-rtab="thru" aria-selected="false">Gets through</button><button data-rtab="mit" aria-selected="false">30s defense</button><button data-rtab="cc" aria-selected="false">Crowd control</button><button data-rtab="why" aria-selected="false">Why</button><button data-rtab="curve" aria-selected="false">Stat curve</button><button data-rtab="ctr" aria-selected="false">Counters</button></div>
       <div class="key"><span><i style="border:2px solid var(--mute)"></i>Now</span><span><i style="background:var(--good)"></i>Try, better</span><span><i style="background:var(--bad)"></i>Try, worse</span></div>
-      <div class="chgw"><h3>Stats that moved</h3><div id="chg"></div></div>
+      
+      <div class="rpan" data-rpan="dmg"><div id="fbBox"></div><div id="rDmg"></div></div>
+      <div class="rpan" data-rpan="thru" hidden><div id="rThru"></div></div>
+      <div class="rpan" data-rpan="mit" hidden>  <section class="v-calc" id="mitBox" aria-labelledby="mitH">
+    <h2 id="mitH">What your defenses stop in 30 seconds</h2>
+    <p class="note" style="margin-top:0">Their skills used on you for 30 seconds: each goes out when it's off cooldown, strongest first, with no-cooldown skills filling the gaps. For every skill: how often they cast it, what reaches you, and how much each of your defenses took off. Each defense is measured by taking it away and seeing how much more you'd take.</p>
+    <div id="mit30"></div>
+  </section>
+</div>
+      <div class="rpan" data-rpan="cc" hidden><div id="rCC"></div><h3>Your crowd control on them</h3>
+      <p class="mute" style="margin:0">From your mastery skills and equipped stigmas, with your specialties.</p>
+      <div id="ccY"></div>
+      <h3 id="ccOh">Their crowd control on you</h3><p class="mute" style="margin:0">Their class's crowd-control skills at base chance, against your resist.</p><div id="ccO"></div>
+    </div>
+      <div class="rpan" data-rpan="why" hidden><div class="chgw"><h3>Stats that moved</h3><div id="chg"></div></div>
       <h3>Why: each of your defenses</h3>
       <p class="mute" style="margin:0">Damage each stat stops, out of every 1,000 the opponent sends at you.</p>
       <div id="whyY"></div>
-      <h3>Your crowd control on them</h3>
-      <p class="mute" style="margin:0">From your mastery skills and equipped stigmas, with your specialties.</p>
-      <div id="ccY"></div>
       <h3>Their defenses against you</h3><div id="whyO"></div>
-      <h3 id="ccOh">Their crowd control on you</h3><p class="mute" style="margin:0">Their class's crowd-control skills at base chance, against your resist.</p><div id="ccO"></div>
+      </div>
+      <div class="rpan" data-rpan="curve" hidden><div class="cc"><div class="cct"><b id="curveT">What a stat does on its own</b><span class="mute">out of every 1,000, everything else held at Try</span></div><div class="fig" style="min-height:220px"><svg id="curve"></svg></div><div class="legend" id="curveL"></div></div>
+      </div>
+      <div class="rpan" data-rpan="ctr" hidden>  <section class="v-calc" id="ctrBox" aria-labelledby="ctrH">
+    <h2 id="ctrH">Each stat against its counter</h2>
+    <p class="note" id="ctrOppNote" style="margin-top:0" hidden>Each row is one stat pair, read both ways: the top line is your stat against their counter, the bottom line is theirs against yours. Bars are on the same scale. A green number means you win that pair; a red one means they do.</p>
+    <div class="seg" id="ctrMode" style="margin:0 0 10px"><button data-ctrm="def" aria-pressed="true">My defenses</button><button data-ctrm="opp" aria-pressed="false">Head to head</button></div>
+    <p class="note" id="ctrDefNote" hidden style="margin-top:0">Slide how much of each defensive stat you have. Left to right is how much of the counter stat an attacker brings; up is what gets through or lands. The red line is this opponent, the dashed grey curve is your real stat.</p>
+    <div class="ctrs" id="ctrs"></div>
+  </section>
+</div>
+      <div id="head" hidden></div><div id="charts" hidden></div>
     </aside>
   </div>
 </main>
@@ -306,18 +379,6 @@ details.card{margin-top:16px}details.card>summary{cursor:pointer;font-weight:700
 @media(max-width:999px){.bar{display:flex}body{padding-bottom:72px}}
 </style>
 <section class="band wrap" style="padding-top:0">
-  <section class="card v-calc" id="mitBox" aria-labelledby="mitH">
-    <h2 id="mitH">What your defenses stop in 30 seconds</h2>
-    <p class="note" style="margin-top:0">Their skills used on you for 30 seconds: each goes out when it's off cooldown, strongest first, with no-cooldown skills filling the gaps. For every skill: how often they cast it, what reaches you, and how much each of your defenses took off. Each defense is measured by taking it away and seeing how much more you'd take.</p>
-    <div id="mit30"></div>
-  </section>
-  <section class="card v-calc" id="ctrBox" aria-labelledby="ctrH">
-    <h2 id="ctrH">Each stat against its counter</h2>
-    <p class="note" id="ctrOppNote" style="margin-top:0" hidden>Each row is one stat pair, read both ways: the top line is your stat against their counter, the bottom line is theirs against yours. Bars are on the same scale. A green number means you win that pair; a red one means they do.</p>
-    <div class="seg" id="ctrMode" style="margin:0 0 10px"><button data-ctrm="def" aria-pressed="true">My defenses</button><button data-ctrm="opp" aria-pressed="false">Head to head</button></div>
-    <p class="note" id="ctrDefNote" hidden style="margin-top:0">Slide how much of each defensive stat you have. Left to right is how much of the counter stat an attacker brings; up is what gets through or lands. The red line is this opponent, the dashed grey curve is your real stat.</p>
-    <div class="ctrs" id="ctrs"></div>
-  </section>
   <details class="card" id="oppBox"><summary>Opponent's stats (all)</summary>
     <label class="chk"><input type="checkbox" id="oshield"> Opponent uses a shield</label>
     <div id="oTheo"></div>
@@ -339,6 +400,10 @@ details.card{margin-top:16px}details.card>summary{cursor:pointer;font-weight:700
   </details>
 </section>
 <div class="bar v-calc" id="bar"></div>
+<div id="fbar" aria-live="polite" hidden></div>
+<div id="vfloat" aria-live="polite"><h2 id="resH">How you match up</h2><ul class="verdict" id="verdict"></ul><h2 id="vfT" hidden></h2><div id="vfAlt" class="vfk" hidden></div></div>
+<div id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetT" hidden><div class="shh"><b id="sheetT"></b><span class="mute sm" id="sheetWho"></span><span style="flex:1"></span><button id="sheetBig" title="Taller or shorter">↕</button><button id="sheetX" aria-label="Close">Close ✕</button></div><div class="shb" id="sheetB"></div></div>
+<nav id="dock" aria-label="Tools"><button data-sheet="rot">Rotation</button><button data-sheet="stats">Stats</button><button data-sheet="attr">Attributes</button><button data-sheet="skills">Skills</button><button data-sheet="gear">Gear</button><button data-sheet="quick">Sliders</button><button data-sheet="imp" class="pri">Load stats</button></nav>
 
 <script>
 {
@@ -384,6 +449,12 @@ const CLASSES_L=['Gladiator','Templar','Assassin','Ranger','Sorcerer','Spiritmas
 const PRE={
  ...CPSETS(),
  'Tet 1':{s:{...base},a:{...myAttr},cls:'Templar'},
+ // Vkume (Chanter, Triniel), from her full Stat Info sheet (Main + Sub stats screenshots, Dec 11 2026). Daevanion attributes use Chanter averages; Cooldown reduction isn't on the sheet.
+ 'Vkume (Chanter)':{s:{atk:3027,pvpAtk:95,wdb:17.4,db:29.5,pvpDb:46.6,pen:1412,acc:902,pvpAcc:190,crit:1513,pvpCrit:60,cdb:21.3,dbl:12.2,blockPen:10,endPen:5.1,restPen:3.8,
+   def:18421,dt:7.5,pvpDt:12.7,wdt:9.1,critRes:296,pvpCritRes:50,cdt:0,dblRes:7.6,end:5.4,rest:7.9,block:714,pvpBlock:26,eva:193,pvpEva:81,hp:27902,
+   perfect:29.8,perfRes:5.1,multi:14.2,multiRes:3,fadb:0,fadt:0,badb:0.3,badt:0,critAtk:54,critDef:0,frontAtk:45,frontDef:90,backAtk:23,backDef:90,
+   sec:67.1,secO:33.1,res:60.1,resO:60.1,cdr:0,shield:0},
+  a:{...attrOf('Chanter'),might:87,dex:19,prec:73,con:14,int:0,will:0},cls:'Chanter',cs:45.2,pve:{pveAtk:285,bossAtk:66,pveDb:21.5,bossDb:3,psd:77}},
  'Tet 2':{s:{...base,atk:2946,wdb:16.7,dt:22.4,cdb:15.2,pen:1200,def:20472,acc:664,crit:773,critRes:399,block:1674,end:36.4,endPen:8,sec:93,secO:62.6,hp:39292},a:{...myAttr},cls:'Templar'}};
 // Templar skills. cc:[kind h/o, base %, label]. specs: [text, effect]. effect: {cc:+n} {newcc:[kind,%,label]} {cd:-n} {buff:[stat,value,'add'|'mul',label]}
 const MS=[
@@ -618,7 +689,7 @@ const SPEC_LV=[8,8,8,12,16];
 const slotsAt=lv=>(lv>=8)+(lv>=12)+(lv>=20);
 const TDEF=["Doom Shield","Empyrean Lord's Punishment",'Taunt','Shield of Protection','Noble Armor'];
 const skDefault=(cls='Templar',allCC)=>{const c=CLASSDATA[cls];return {cls,ms:Object.fromEntries(c.ms.map(m=>[m[0],{lv:10,sp:[]}])),sl:Object.fromEntries(c.sl.map((s,i)=>[s[0],{lv:10,eq:allCC?!!(s[2]||s[3].some(x=>x[1]&&x[1].newcc)):cls==='Templar'?TDEF.includes(s[0]):i<5}])),ic:10,bf:{}}};
-const GD=[['defF','PvP Defense factor',.01],['blockRed','Block damage cut %',40],['blockCap','Block chance cap per roll %',50],['blockBase','Block base chance per roll %',0],['backPct','Share of their hits from behind % (can\'t be blocked)',25],['pvpScale','PvP damage scale % (fitted to duel logs)',6.9],['dblX','Double damage multiplier in PvP',1.5],['perfX','Weapon Attack range ±% around its average (Perfect hits always roll the top)',10],['multiX','Damage added per Multi-Hit proc %',33],['blockDiv','Block points over Accuracy per 1%',10],['critDiv','Crit chance divisor',10],['critCap','Crit chance cap %',50],['evaCap','Evasion cap %',30],['restX','Restoration heals % of the hit it procs on',10]];
+const GD=[['defF','PvP Defense factor',.01],['blockRed','Block damage cut %',40],['blockCap','Block chance cap per roll %',50],['blockBase','Block base chance per roll %',0],['backPct','Share of their hits from behind % (can\'t be blocked)',25],['pvpScale','PvP damage scale % (fitted to duel logs)',6.9],['dblX','Double damage multiplier in PvP',1.5],['perfX','Weapon Attack range ±% around its average (Perfect hits always roll the top)',10],['multiX','Damage added per Multi-Hit proc %',33],['blockDiv','Block points over Accuracy per 1%',10],['critDiv','Crit chance divisor',10],['critCap','Crit chance cap %',50],['evaCap','Evasion cap %',30],['restX','Restoration heals % of the hit it procs on',10],['xHit','Specialty "Extra damage on hit": damage added % (unpublished; Korea\'s Judgment version was 25–100%)',30],['xLate','Specialty "Extra damage after 3s / on landing / delayed": damage added % (unpublished)',30],['xCond','Specialty "Extra damage while burning / vs stunned / vs Impact status": damage added % when it applies (unpublished)',30]];
 const MIT=[['Defense',['def'],'flat'],['Damage Tolerance (incl. PvP)',['dt','pvpDt']],['Endurance',['end'],'end'],['Block (incl. PvP)',['block','pvpBlock'],'block'],['Evasion (incl. PvP)',['eva','pvpEva'],'eva'],['Crit Hit Resist (incl. PvP)',['critRes','pvpCritRes'],'crit'],['Weapon Dmg Tolerance',['wdt']],['Crit Dmg Tolerance',['cdt']],['Double Resist',['dblRes'],'dbl']];
 const ALL=MIT.flatMap(m=>m[1]);
 const GEN=[['A 50% stun or knockdown','h',50],['A 100% stun or knockdown','h',100],['A 75% root, fear or other','o',75]];
@@ -665,7 +736,7 @@ const itemOf=(g,s)=>g[3][+s.item||0]||g[3][0];
 const poolOf=(g,s)=>POOLS[itemOf(g,s)[2]]||[];
 const rollOf=(g,s,k)=>poolOf(g,s).find(r=>r[0]===k);
 const GSD=Object.fromEntries(GS.map(g=>[g[0],g]));
-const PASSIVES={Templar:['Ironclad Defense','Enhance Health','Warding Shield','Punishing Benediction','Insulting Roar','Fury','Guarding Seal','Survival Willpower','Block Pain'],
+const PASSIVES={Templar:['Ironclad Defense','Enhance Health','Warding Shield','Punishing Benediction','Insulting Roar','Fury','Guarding Seal','Impact Hit','Survival Willpower','Block Pain'],
  Gladiator:['Survival Stance','Protection Armor','Blood Absorption','Identify Weakness','Attack Preparation','Impact Hit','Destructive Impulse','Experienced Counterstrike','Survival Willpower','Murderous Burst'],
  Assassin:['Heightened Sixth Sense','Exploit Weakness','Apply Poison','Rear Smite','Assault Stance','Impact Hit','Ambush Stance','Defense Break','Revitalization Contract','Determination'],
  Ranger:['Vigilant Eye','Concentrated Fire','Wind Vigor','Focused Eye',"Hunter's Resolve",'Unyielding Resolve','Rooting Eye','Melee Fire','Revitalization Contract',"Hunter's Soul"],
@@ -792,6 +863,7 @@ function dmgCharts(N,T,O){let h='';const skN=S.sk.now,skT=S.cmp?S.sk.tr:S.sk.now
   const top=rows[0];h+=dmgBars('Your skill damage on them',`per cast · their HP ${Math.round(O.hp).toLocaleString()}`,rows,true);
   if(top&&top[2]>0){const q=top[3];h+=`<p class="note" style="margin:-4px 0 12px">${top[0].replace(/<span.*$/,'')} on its own would take all of their HP in <b>${q?(q.c10===q.c90?q.c50:q.c10+'–'+q.c90):Math.ceil(O.hp/top[2])}</b> casts${q?` (usually ${q.c50}, from 800 simulated fights with every crit, Double, Perfect, block, endure, evade and weapon roll rolled)`:''}${S.cmp&&top[1]>0&&Math.ceil(O.hp/top[1])!==Math.ceil(O.hp/top[2])?`; Now averages ${Math.ceil(O.hp/top[1])}`:''}. The Rotation page runs whole fights.</p>`}}
  
+ h+='<div id="ofbBox"></div>';
  if(SKDMG[S.oppCls]){const rN=oppRows(O,N),rT=oppRows(O,T);const rows=rT.map((r,i)=>[`${esc(r.n)} <span class="mute">Lv 20</span>`,rN[i].v,r.v]).sort((a,b)=>b[2]-a[2]).slice(0,5);
   h+=dmgBars(`${esc(S.oppCls)} skill damage on you`,`per cast · your HP ${Math.round(T.hp).toLocaleString()}`,rows,false);}
  return h}
@@ -803,8 +875,8 @@ function charts(N,T,O,ccN,ccT,oc,smN){
   // per hit, after resist, block and evasion
   if(tn&&tn.cc||tt&&tt.cc){const f=(t,a,d)=>t&&t.cc?land(a,d,t.cc,t.p*100,'theo'):0;mine.push([`Theostone ${esc((tt||tn).name)} <span class="mute">per hit</span>`,f(tn,N,O),f(tt,T,O)])}
   if(to&&to.cc)theirs.push([`Their Theostone ${esc(to.name)} <span class="mute">per hit</span>`,land(O,N,to.cc,to.p*100,'theo'),land(O,T,to.cc,to.p*100,'theo')])}
- document.getElementById('charts').innerHTML=dmgCharts(N,T,O)+bars('Damage in','out of every 1,000 they send',take,false)+bars('Damage out','out of every 1,000 you send',deal,true)+avoid(N,T,O)+bars('Your stuns and roots on them','lands, out of every 1,000 tries',mine.map(r=>[...r,PK]),true)+bars(`${esc(S.oppCls)} crowd control on you`,'lands, out of every 1,000 tries',theirs.map(r=>[...r,PK]),false);
- drawCurve(N,T,O,smN);
+ document.getElementById('rDmg').innerHTML=dmgCharts(N,T,O);document.getElementById('rThru').innerHTML=bars('Damage in','out of every 1,000 they send',take,false)+bars('Damage out','out of every 1,000 you send',deal,true)+avoid(N,T,O);document.getElementById('rCC').innerHTML=bars('Your stuns and roots on them','lands, out of every 1,000 tries',mine.map(r=>[...r,PK]),true)+bars(`${esc(S.oppCls)} crowd control on you`,'lands, out of every 1,000 tries',theirs.map(r=>[...r,PK]),false);
+ ofbBox();drawCurve(N,T,O,smN);
 }
 function avoid(N,T,O){const sp=(a,d)=>{const h=hit(a,d),ev=PER*h.evaP,ln=PER-ev,bl=ln*h.blockP,en=ln*h.endP,rs=ln*restP(a,d);return [ev,bl,en,ln*(1-h.blockP)*(1-h.endP),rs]};
  const mN=sp(N,O),mT=sp(T,O),tN=sp(O,N),tT=sp(O,T),g=S.g;
@@ -852,7 +924,7 @@ const GATES=new Proxy({},{get:(o,c)=>Object.fromEntries(Object.entries(GATESPEC[
 const NOWEAVE=(n,ch)=>n==='Bolt'&&ch>=CH_ST;
 const LIGHT={Templar:'Vicious Strike',Gladiator:'Keen Strike',Assassin:'Quick Slice',Ranger:'Snipe',Sorcerer:'Flame Arrow',Spiritmaster:'Cold Shock',Cleric:"Earth's Retribution",Chanter:'Onslaught'};
 const lightOf=cls=>LIGHT[cls]||null,heavyOf=cls=>null;
-const macLines=R=>(R.lines||[]).filter(l=>l.sk&&l.sk.length),lineOf=(R,n)=>macLines(R).findIndex(l=>l.sk.includes(n)),inMac=(R,n)=>macLines(R).length?lineOf(R,n)>=0:(!R.mac||R.mac[n]!==false),wvOn=(R,n)=>!R.wv||R.wv[n]!==false;
+const macLines=R=>(R.lines||[]).filter(l=>l.sk&&l.sk.length),lineOf=(R,n)=>macLines(R).findIndex(l=>l.sk.includes(n)),inMac=(R,n)=>macLines(R).length?lineOf(R,n)>=0:(!R.mac||R.mac[n]!==false),wvOn=(R,n)=>true;
 const EVT_WIN=3; // seconds a block/evade/dodge-triggered skill stays available
 const needText=g=>[g.open?Object.keys(g.open).join(' / ')+' window':null,g.cc?'a target that is '+[].concat(g.cc).map(x=>({Stun:'stunned',Knockdown:'knocked down',Frost:'frozen',Slow:'slowed',Root:'rooted'})[x]||x).join(' or ')+' (by your own crowd control landing)':null,g.crit?'a critical hit first':null,g.stagger?'a Staggered target':null,g.evt?'a '+(g.evt==='dodge'?'Dodge':'successful '+g.evt):null].filter(Boolean).join(' or ');
 // Charge skills. Their tooltips give the 1-charge to full-charge range (full = 3× the first level), and the skill data here is the full charge.
@@ -906,15 +978,39 @@ function rotBuffs(cls,info,sk){ // buffs/debuffs a placed skill turns on, with t
   const by=b.by&&info[b.by]?b.by:info[head]?head:info[nm]?nm:null;return by&&x.dur?{...x,by,full:!!info[by].charge&&/full charge/i.test(b.w)}:null}).filter(Boolean)}
 const chargeT=(n,R,G)=>R.chT[n]??CHARGE_T[n]??G.chargeT;
 const animBase=(n,cls,R,G)=>R.anim[n]??(ANIM[cls]||{})[n]??G.anim;
-function rotAnim(it,I,R,G){const i=I[it.n];if(!i)return 1;const sp=1+effCS(G.cs||0,i.cls,G)/100;if(it.weave)return (G.wvGap??.133)/sp;const fixed=R.anim[it.n]!=null||(ANIM[i.cls]||{})[it.n]!=null; // measured or your own timing already is the cast-to-cast time
- const base=(i.noCd&&inMac(R,it.n)&&!fixed?Math.min(G.cancel,animBase(it.n,i.cls,R,G)):animBase(it.n,i.cls,R,G))/sp;
+function rotAnim(it,I,R,G){const i=I[it.n];if(!i)return 1;const sp=1+effCS(G.cs||0,i.cls,G)/100;if(it.weave)return Math.min(G.cancel,animBase(it.n,i.cls,R,G))/sp/(i.speed||1);const fixed=R.anim[it.n]!=null||(ANIM[i.cls]||{})[it.n]!=null; // measured or your own timing already is the cast-to-cast time
+ const base=(inMac(R,it.n)&&!fixed?Math.min(G.cancel,animBase(it.n,i.cls,R,G)):animBase(it.n,i.cls,R,G))/sp;
  return (base+(i.charge?(it.ch??CH_ST)*chargeT(it.n,R,G)/(G.csCharge?sp:1):0))/i.speed}
 function cdText(i,R){if(i.noCd)return R&&!inMac(R,i.n)?'no cooldown (pressed by hand: full animation)':'no cooldown (macro cancel)';if(i.cdS<.05)return 'no cooldown';
  const p=[];if(i.spec)p.push(`${i.cd0}s ${i.spec<0?'−':'+'} ${Math.abs(i.spec)}s specialty`);if(i.cdrP)p.push(`−${r1(i.cdrP)}% Cooldown Reduction`);
  return `${r1(i.cd)}s cd${p.length?' ('+(i.spec?p.join(', '):i.cd0+'s '+p.join(''))+')':''}`}
 const fxText=e=>e.k==='reset'?`${e.p<1?Math.round(e.p*100)+'% chance to reset':'resets'} ${e.to==='*'?'all cooldowns':e.to}${e.on==='cast'?'':' on '+e.on}`:e.k==='cutPct'?`all cooldowns −${Math.round(e.f*100)}%`:`${e.p<1?Math.round(e.p*100)+'% chance ':''}${e.to==='*'?'all cooldowns':e.to} −${e.s}s${e.on==='cast'?' per hit':' on '+e.on}`;
+// MP: costs and restores per skill (aion2data.com and shugo.gg skill tables, Dec 2026). Chain steps not listed copy their parent: a spender's step costs the same, a basic attack's step restores 100.
+const MPC={Gladiator:{'Rending Blow':120,'Smashing Blow':120,'Mocking Blade':200,'Crushing Wave':250,'Aerial Snare':150,'Ruinous Blow':250,'Wrath Wave':200,'Lifestealing Blade':200,'Rage Burst':100,'Wave Armor':200,'Forced Restraint':100,'Fracturing Rush':100},
+ Templar:{'Pummel':120,'Punishing Strike':120,'Shield Smite':100,'Warding Strike':200,'Annihilate':200,'Punishment':200,'Blade Storm':200,'Grapple':200,"Empyrean Lord's Punishment":200,'Executing Blade':100},
+ Assassin:{'Shadowstrike':150,'Savage Roar':120,'Savage Back Kick':120,'Savage Smash':120,'Ambush':100,'Flash Slice':50,'Shadow Fall':100,'Insignia Explosion':200,'Aerial Slaughter':150,'Shadowstep':100,'Aerial Bind':150,'Smoke Bomb':100,'Savage Fang':200,'Spiral Slice':200,"Triniel's Dagger":200,'Illusive Clone':200},
+ Ranger:{'Tempest Shot':120,'Snare Shot':150,'Marking Shot':50,'Gale Arrow':200,'Explosion Trap':200,'Deadshot':200,'Arrow Storm':200,'Illusory Arrow':200,'Sealing Arrow':200,'Griffon Arrow':200},
+ Sorcerer:{'Ice Chain':120,'Cold Wave':120,'Firestorm':250,'Bittercold Wind':150,'Frost':100,"Winter's Shackles":200,'Wish of Concentration':100,'Hellfire':200,'Divine Burst':200,'Soul Freeze':200,'Cold Storm':200,'Fire Wall':200,"Lumiel's Space":300,'Delayed Explosion':200,'Glacial Smite':200},
+ Spiritmaster:{'Combustion':120,'Ashy Call':120,'Summon: Fire Spirit':150,'Summon: Water Spirit':150,'Summon: Earth Spirit':150,'Summon: Wind Spirit':150,'Jointstrike: Curse':80,"Soul's Cry":150,'Magic Backflow':200,'Cry of Terror':200,'Jointstrike: Corrode':200,'Cursed Cloud':200,'Seize Magic':200,'Jointstrike: Destructive Attack':200,'Summon: Ancient Spirit':200,'Magic Block':200},
+ Cleric:{'Judgment Thunder':120,'Divine Punishment':120,'Debilitating Mark':100,'Chain of Torment':150,'Healing Light':50,'Bolt':300,'Power Burst':200,'Earth Punishment':200,'Root':200,'Voice of Doom':200},
+ Chanter:{'Incandescent Blow':120,'Bursting Blow':120,'Impactful Crush':100,'Spinning Strike':250,'Obliterate':200,'Fracturing Blow':100,'Ensnaring Mark':200}};
+const MPR={Gladiator:{'Keen Strike':100,'Rupture Strike':100,'Wrathful Strike':100},Templar:{'Vicious Strike':100,'Decisive Strike':100,'Desperate Strike':120,'Threatening Blow':150},
+ Assassin:{'Quick Slice':100,'Breaking Slice':105,'Swift Slice':120,'Surging Bloodlust':300},Ranger:{'Snipe':120},Sorcerer:{'Flame Arrow':100},
+ Spiritmaster:{'Cold Shock':100,'Vacuum Explosion':100,'Earth Tremor':150,'Dimensional Control':100,'Siphon':300},Cleric:{"Earth's Retribution":110},Chanter:{'Onslaught':100,'Rushing Smash':100}};
+const MPRC={Assassin:{'Heart Gore':100},Ranger:{'Drill Dart':100}}; // restores on a critical hit
+// hits per cast (each hit rolls the 7% boss unlock); skills not listed hit once
+const HITS={Gladiator:{'Rending Blow':2,'Smashing Blow':2,'Overhead Slam':2,'Rage Burst':5,'Mocking Blade':3}};
+// Arcana set bonuses on Global (Primal Vigor, Magic Armor), plus two sets other regions list; 2 and 4 pieces
+const ARCSETS=[['vig','Primal Vigor','2: +60 PvE Attack · 4: +150 PvE Attack (HP 70%+)'],['mag','Magic Armor','2: +1,500 MP when MP falls to 20% (30s cooldown) · 4: +1,000 PvE Defense'],['po','Punishing Overture','2: +5% Boss Dmg Tolerance · 4: +60 PvE Attack, +10% PvE Dmg Boost'],['ps','Protected Soul','2: +5% Restoration · 4: +5% Weapon Dmg Boost']];
+const arcSt=()=>{S.arc=S.arc||{};return S.arc};
+function arcBox(){const A=arcSt(),used=Object.values(A).reduce((a,b)=>a+(+b||0),0);return `<div class="arcb"><b>Arcana sets</b> <span class="mute sm">${used}/5 cards</span>${ARCSETS.map(([k,n,d])=>`<div class="arcr"><span title="${esc(d)}">${n} <span class="mute sm">${esc(d)}</span></span><span class="seg sm">${[0,2,4].map(c=>`<button data-arc="${k}" data-c="${c}" aria-pressed="${(+A[k]||0)===c}" ${c&&used-(+A[k]||0)+c>5?'disabled':''}>${c?c+'-piece':'None'}</button>`).join('')}</span></div>`).join('')}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-arc]');if(!b)return;e.stopPropagation();arcSt()[b.dataset.arc]=+b.dataset.c;save();if(S.sheet==='rot')rotRender();if(S.view==='pve')pveRender();vfUpd()},true);
+function mpOf(sk,cls,n){const par=(CHSTEP[cls]||{})[n],tx=[...specTexts(sk,n),...(par?specTexts(sk,par):[])],mc=MPC[cls]||{},mr=MPR[cls]||{};
+ let cost=mc[n]??(par&&mc[par]?mc[par]:0),rest=mr[n]??(par&&par===LIGHT[cls]?100:0),crit=(MPRC[cls]||{})[n]||0,m;
+ for(const t of tx){if(/no MP cost/i.test(t))cost=0;if((m=t.match(/(\d+)% less MP/i)))cost*=1-m[1]/100;if((m=t.match(/Restores (\d+)% more MP/i)))rest*=1+m[1]/100;if((m=t.match(/restores (\d+) MP on hit/i)))rest+=+m[1];if((m=t.match(/Restores (\d+) MP on crit/i)))crit+=+m[1]}
+ return {cost,rest,crit}}
 // ---- the simulator: lays out casts in time; with dice (rand) every proc, crit and chance reset is rolled
-function rotSim(D,opt){const {I,R,G,cls,O}=D,rand=opt.rand,base=opt.base||D.bT,GS=GATESPEC[cls]||{},NC=NOCD[cls]||{},BF=rotBuffs(cls,I,D.sk),hp=opt.hp||0,horizon=opt.horizon||1e9,CCL=D.CCL||{};
+function rotSim(D,opt){const {I,R,G,cls,O}=D,BOSS=!!(opt.boss??G.boss),NEWCH=opt.mode!=='detail',rand=opt.rand,base=opt.base||D.bT,GS=GATESPEC[cls]||{},NC=NOCD[cls]||{},BF=rotBuffs(cls,I,D.sk),hp=opt.hp||0,horizon=opt.horizon||1e9,CCL=D.CCL||{};
  const ready={},gw=[],bw=[],casts=[],wins=[],cache=new Map(),tok={},critAcc={},ccAcc={},TH=D.theo,thDmg=TH&&TH.kind!=='cc'?TH.dmg*S.g.pvpScale/100:0,PP=D.pproc;let thLast=-1e9,ppLast=-1e9;let t=0,hpL=hp,kill=null,dmg=0;
  // block/evade events that can trigger chance resets
  const ev=[];{const h=hit(O,base),pB=(1-h.evaP)*h.blockP,pE=h.evaP;
@@ -929,12 +1025,24 @@ function rotSim(D,opt){const {I,R,G,cls,O}=D,rand=opt.rand,base=opt.base||D.bT,G
   if(g.stagger&&!G.stagger)return {ok:false,st,why:'Needs a Staggered target (tick "Target is Staggered")'};
   if(g.evt==='dodge')return {ok:false,st,why:'Only after a Dodge (not modeled)'};
   if(g.crit&&!(tok[n]>0))return {ok:false,st,why:'Needs one of your critical hits first'};
-  if(g.open||g.cc||g.evt){let w=null;for(const x of gw)if(x.gate===n&&x.end>st+1e-9&&(!w||x.start<w.start))w=x;if(!w)return {ok:false,st,why:'Needs '+needText({open:g.open,cc:g.cc,evt:g.evt})};return {ok:true,st:Math.max(st,w.start),ws:w.start,we:w.end}}
+  if(g.open||g.cc||g.evt){let w=null;for(const x of gw)if(x.gate===n&&!x.used&&x.end>st+1e-9&&(!w||x.start<w.start))w=x;if(!w)return {ok:false,st,why:'Needs '+needText({open:g.open,cc:g.cc,evt:g.evt})+(BOSS&&g.cc?' (on a boss: 7% unlock per hit)':'')};return {ok:true,st:Math.max(st,w.start),ws:w.start,we:w.end,w}}
   return {ok:true,st}};
  const LA=lightOf(cls),lag=G.manLag??.15,manReady=n=>{const r=ready[n]||0;return inMac(R,n)?r:(r>0?r+lag:0)};
+ // MP: start full, natural regen, Mana Potion cuts costs 20%; a skill you can't pay for is skipped like one on cooldown
+ const MPX=+(G.mpMax??3800),MPG=+(G.mpReg??25),POT=G.mpPot?.8:1,MPI={};let mp=MPX,mpT=0,mpLow=0;
+ const mpi=n=>MPI[n]||(MPI[n]=mpOf(D.sk,cls,n)),regen=to=>{if(to>mpT){mp=Math.min(MPX,mp+(to-mpT)*MPG);mpT=to}},canPay=(n,at)=>{regen(at);return mp+1e-6>=mpi(n).cost*POT},
+ payWhen=(n,at)=>{regen(at);const need=mpi(n).cost*POT-mp;return need<=0?at:MPG>0?at+need/MPG:Infinity},
+ MAG2=(+arcSt().mag||0)>=2;let magT=-1e9,refill=false,refills=0,refT0=0;
+ const pay=(n,at,crit,cp)=>{regen(at);const q=mpi(n);mp=Math.max(0,mp-q.cost*POT);if(mp<mpLow||!mpLow)mpLow=mp;if(MAG2&&mp<=.2*MPX&&at-magT>=30){mp=Math.min(MPX,mp+1500);magT=at}mp=Math.min(MPX,mp+q.rest+(rand?(crit?q.crit:0):q.crit*(cp||0)))},
+ refillNow=()=>{if(!G.refill||!LA||!I[LA])return false;regen(t);if(!refill&&mp<=MPX*(+(G.refLo??3))/100){refill=true;refills++;refT0=t}if(refill&&(G.refBy==='time'?t-refT0>=+(G.refSec??5)-1e-9:mp>=MPX*Math.min(100,+(G.refHi??100))/100-1))refill=false;return refill};
+ // chains (macro and priority modes): after a skill its next chain step takes over the same key for a few seconds; a higher-priority skill that is ready fires first
+ const CHW=+(G.chainWin??3),pend={},stepOf=n=>{const P=pend[n];if(!P||P.until<t-1e-9)return null;const chs=CHM[n];return chs&&chs.seq[P.i]?chs.seq[P.i]:null};
+ // bosses can't be stunned or knocked down: skills that need it get a 7% chance per hit to unlock instead (one use)
+ const bossAcc={},bossHit=(at,nm)=>{if(!BOSS)return;const h=(HITS[cls]||{})[nm]||1,pu=1-Math.pow(.93,h);for(const gt in GS){const g=GS[gt];if(!g.cc||!I[gt])continue;let on;if(rand)on=rand()<pu;else{bossAcc[gt]=(bossAcc[gt]||0)+pu;on=bossAcc[gt]>=1;if(on)bossAcc[gt]-=1}
+  if(on&&!gw.some(w=>w.gate===gt&&w.once&&!w.used&&w.end>at)){const w={gate:gt,k:'gate-'+gt,n:gt+' unlocked (7%)',start:at,end:at+3,from:'7% boss unlock',L:0,once:1};gw.push(w);if(!rand)wins.push(w)}}};
  const manWin=(n,g)=>inMac(R,n)||g.ws==null||g.ws<=1e-9?g.st:Math.max(g.st,g.ws+lag);
  // weave: light attack first, when left click is held, this skill allows it, and the skill's window is still open after it
- const weave=(it,idx,L,st,g)=>{if(!G.weave||!LA||!I[LA]||it.n===LA||!wvOn(R,it.n)||NOWEAVE(it.n,it.ch??(I[it.n].charge?CH_ST:null)))return st;const w=rotAnim({n:LA,weave:1},I,R,G);if(g&&g.we!=null&&st+w>g.we-1e-6)return st;cast({n:LA,weave:1},idx,L,st,true,'');return t};
+ const weave=(it,idx,L,st,g)=>{if(!(G.weave||refill)||!LA||!I[LA]||it.n===LA||!wvOn(R,it.n)||NOWEAVE(it.n,it.ch??(I[it.n].charge?CH_ST:null)))return st;const w=rotAnim({n:LA,weave:1},I,R,G);if(g&&g.we!=null&&st+w>g.we-1e-6)return st;cast({n:LA,weave:1},idx,L,st,true,'');return t};
  const statsAt=st=>{let y=base,key='';for(const w of bw)if(w.start<st-1e-9&&st<w.end-1e-9&&!key.includes('|'+w.b.k)){key+='|'+w.b.k}
   if(!key)return [y,key];y={...base};for(const k of key.split('|').filter(Boolean)){const b=BF.find(x=>x.k===k);if(!b)continue;for(const [s,v,m] of b.e||[])y[s]=m==='mul'?(y[s]||0)*(1+v/100):(y[s]||0)+v;if(b.pen)y.pen=(y.pen||0)+O.def*b.pen/100}return [y,key]};
  // chains: a no-cooldown parent cycles its steps one per press; a parent with a cooldown fires its steps right after it
@@ -942,61 +1050,87 @@ function rotSim(D,opt){const {I,R,G,cls,O}=D,rand=opt.rand,base=opt.base||D.bT,G
  const castStep=(it,idx,L,st)=>{const i=I[it.par],an=rotAnim({n:it.par},I,R,G),c={step:1,par:it.par,n:it.n,ch:null,idx,L,start:st,end:st+an,wait:0,ok:true,why:'',dmg:0,avg:0,p:null};
   const [a,key]=statsAt(st),ck=it.n+'|step|'+key;let p=cache.get(ck);if(p===undefined){p=castParts(a,O,cls,it.n,i.lv,i,null);cache.set(ck,p)}c.p=p;c.avg=castAvg(p)*it.m;
   if(rand&&p){const r=castRoll2(p,rand);c.dmg=it.m<1?(rand()<it.m?r.x:0):r.x*it.m;if(rand()<p.restP)c.dmg*=1-p.restX}else c.dmg=c.avg;
+  pay(it.n,st,false,p?p.critP:0);c.mp=Math.round(mp);if(c.avg>0)bossHit(c.end,it.n);
   if(hp&&kill===null){hpL-=c.dmg;if(hpL<=0)kill=c.end}dmg+=c.dmg;casts.push(c);t=c.end;return c};
  const cast=(it,idx,L,st,ok,why)=>{const i=I[it.n],an=rotAnim(it,I,R,G),chs=CHM[it.n];let dn=it.n,cm=1;
-  if(ok&&chs&&chs.rot){const seq=[{n:it.n,m:1},...chs.seq],k=(stage[it.n]||0)%seq.length;stage[it.n]=k+1;dn=seq[k].n;cm=seq[k].m}
+  if(ok&&chs&&chs.rot&&(!NEWCH||it.weave||it.n===LA)){const seq=[{n:it.n,m:1},...chs.seq],k=(stage[it.n]||0)%seq.length;stage[it.n]=k+1;dn=seq[k].n;cm=seq[k].m}
   const c={weave:!!it.weave,man:!it.weave&&!inMac(R,it.n),n:dn,par:dn!==it.n?it.n:undefined,ch:i&&i.charge?(it.ch??CH_ST):null,idx,L,start:st,end:st+an,wait:Math.max(0,st-t),ok,why,dmg:0,avg:0,p:null};
   if(ok){const [a,key]=statsAt(st),ck=dn+'|'+c.ch+'|'+key;let p=cache.get(ck);if(p===undefined){p=castParts(a,O,cls,dn,i.lv,i,dn===it.n?c.ch:null);cache.set(ck,p)}c.p=p;c.avg=castAvg(p)*cm;
    let crit=false;if(rand&&p){const r=castRoll2(p,rand);c.dmg=cm<1?(rand()<cm?r.x:0):r.x*cm;crit=r.crit;if(rand()<p.restP)c.dmg*=1-p.restX}else{c.dmg=c.avg;crit=!!(p&&p.critP>=1)}
    if(thDmg&&p){if(rand){if(c.dmg>0&&st-thLast>=TH.cd-1e-9&&rand()<TH.p){c.dmg+=thDmg;c.theo=1;thLast=st}}else{c.dmg+=TH.p*(1-p.evaP)*thDmg}c.avg+=TH.p*(1-p.evaP)*thDmg}
    if(PP&&p&&!it.noProc){if(rand){if(c.dmg>0&&st-ppLast>=PP.cd-1e-9&&rand()<PP.p){c.dmg+=PP.avg;ppLast=st}}else c.dmg+=Math.min(PP.p*(1-p.evaP),Math.max(an,.05)/PP.cd)*PP.avg;c.avg+=Math.min(PP.p*(1-p.evaP),Math.max(an,.05)/PP.cd)*PP.avg} // 1s internal cooldown caps it at one proc per second
+   pay(dn,st,crit,p?p.critP:0);c.mp=Math.round(mp);if(c.avg>0)bossHit(c.end,dn);if(GS[it.n]){for(const w of gw)if(w.gate===it.n&&w.once&&!w.used&&w.start<=st+1e-9&&w.end>st-1e-9){w.used=1;break}}
    let nocd=false;for(const w of bw)if(w.nocd===it.n&&w.start<=st+1e-9&&st<w.end-1e-9)nocd=true;ready[it.n]=st+(nocd?0:i.cd);c.nocd=nocd;
    if(GS[it.n]&&GS[it.n].crit)tok[it.n]=0;
    const cp=p?p.critP:0;for(const gn in GS)if(GS[gn].crit&&I[gn]){if(rand){if(crit)tok[gn]=1}else{critAcc[gn]=(critAcc[gn]||0)+cp;if(critAcc[gn]>=1){critAcc[gn]-=1;tok[gn]=1}}}
    for(const e of i.efx){if(e.on==='block'||e.on==='evade')continue;if(e.on==='crit'&&!crit)continue;if(e.p<1&&!(rand&&G.procs&&rand()<e.p))continue;applyFx(e,st);if(e.p>=1&&e.on==='cast'&&e.k==='reset')c.reset=e.to}
    for(const gt in GS){const g=GS[gt];if(!I[gt])continue;
     if(g.open&&g.open[it.n]){const w={gate:gt,k:'gate-'+gt,n:gt+' window',start:st+an,end:st+an+g.open[it.n],from:it.n,L};gw.push(w);if(!rand)wins.push(w)}
-    if(g.cc){const srcs=[CCL[it.n]];if(D.theoCC&&c.dmg>0)srcs.push(D.theoCC);for(const cc of srcs){if(!cc||![].concat(g.cc).some(x=>cc.label.includes(x)))continue;const pl=cc.p;let land1;
+    if(g.cc&&!BOSS){const srcs=[CCL[it.n]];if(D.theoCC&&c.dmg>0)srcs.push(D.theoCC);for(const cc of srcs){if(!cc||![].concat(g.cc).some(x=>cc.label.includes(x)))continue;const pl=cc.p;let land1;
       if(rand)land1=rand()<pl;else{const ak=gt+'|'+cc.label;ccAcc[ak]=(ccAcc[ak]??.5)+pl;land1=ccAcc[ak]>=1;if(land1)ccAcc[ak]-=1}
       if(land1){const dd=+((cc.label.match(/(\d+(?:\.\d+)?)s/)||[0,3])[1]);const w={gate:gt,k:'gate-'+gt,n:gt+' window',start:st+an,end:st+an+dd,from:cc.theo?'Theostone':it.n,L};gw.push(w);if(!rand)wins.push(w);break}}}}
    const nc=NC[it.n];if(nc&&I[nc.to]){const w={k:'nocd-'+nc.to,n:nc.to+' no cooldown',nocd:nc.to,b:{k:'nocd',e:[]},start:st,end:st+nc.dur,from:it.n,L};bw.push(w);if(!rand)wins.push(w);ready[nc.to]=Math.min(ready[nc.to]||0,st)}
    for(const b of BF)if(b.by===it.n&&(!b.full||c.ch>=CH_ST)){const s0=st+(b.delay||0),w={k:b.k,n:b.n,b,start:s0,end:s0+b.dur,from:it.n,L};bw.push(w);if(!rand)wins.push(w)}
    if(hp&&kill===null){hpL-=c.dmg;if(hpL<=0)kill=c.end}dmg+=c.dmg}
-  casts.push(c);t=c.end;if(ok&&chs&&!chs.rot)for(const x of chs.seq)castStep({n:x.n,par:it.n,m:x.m},idx,L,t);if(gw.length>40)gw.splice(0,gw.length-40);if(bw.length>40)bw.splice(0,bw.length-40);return c};
+  casts.push(c);t=c.end;if(ok&&chs&&!chs.rot&&!NEWCH)for(const x of chs.seq)castStep({n:x.n,par:it.n,m:x.m},idx,L,t);if(ok&&chs&&NEWCH&&!it.weave&&it.n!==LA&&chs.seq.length)pend[it.n]={i:0,until:c.end+CHW};if(gw.length>40)gw.splice(0,gw.length-40);if(bw.length>40)bw.splice(0,bw.length-40);return c};
+ const fireStep=(n,idx)=>{const P=pend[n],x=CHM[n].seq[P.i];castStep({n:x.n,par:n,m:x.m},idx,0,t);P.i++;if(P.i>=CHM[n].seq.length)delete pend[n];else P.until=t+CHW};
  if(opt.mode==='detail'){outer:for(let L=0;L<(opt.loops||1);L++)for(let idx=0;idx<R.seq.length;idx++){const it=R.seq[idx];
    if(!I[it.n]){casts.push({n:it.n,idx,L,start:t,end:t,wait:0,ok:false,why:'Not in this build',dmg:0,avg:0});continue}
-   let st=Math.max(t,manReady(it.n));doEvents(st);st=Math.max(t,manReady(it.n));const g=gateOk(it.n,st);let s2=g.ok?manWin(it.n,g):g.st;if(g.ok){doEvents(s2);s2=weave(it,idx,L,s2,g)}cast(it,idx,L,s2,g.ok,g.why);if(kill!==null&&(opt.stop||(opt.until!=null&&t>=opt.until)))break outer;if(t>horizon)break outer}}
+   let st=Math.max(t,manReady(it.n));doEvents(st);st=Math.max(t,manReady(it.n));{const pw=payWhen(it.n,st);if(isFinite(pw))st=pw}const g=gateOk(it.n,st);let s2=g.ok?manWin(it.n,g):g.st;if(g.ok){doEvents(s2);s2=weave(it,idx,L,s2,g)}cast(it,idx,L,s2,g.ok,g.why);if(kill!==null&&(opt.stop||(opt.until!=null&&t>=opt.until)))break outer;if(t>horizon)break outer}}
  else if(macLines(R).length){ // your in-game macro: lines take turns (line 1, line 2, …); inside a line the first ready skill fires; hand-pressed skills beat it
   const LN=macLines(R).map(l=>({...l,sk:l.sk.filter(n=>I[n])})).filter(l=>l.sk.length),H=R.pri.filter(p=>p.on&&I[p.n]&&lineOf(R,p.n)<0&&!(G.weave&&p.n===LA)&&I[p.n].cdS>=.05),chOf=n=>{const p=R.pri.find(x=>x.n===n);return p&&p.ch!=null?p.ch:undefined};
   let k=0,guard=0,idle=0;
-  const tryPick=(n,hand)=>{if(manReady(n)>t+1e-9)return null;const g=gateOk(n,t);if(!g.ok||(hand?manWin(n,g):g.st)>t+1e-9)return null;return g};
-  while(t<horizon-1e-9&&guard++<6000){doEvents(t);let pick=null,pg=null;
+  const tryPick=(n,hand)=>{if(stepOf(n))return canPay(stepOf(n).n,t)?{step:1}:null;if(manReady(n)>t+1e-9)return null;if(!canPay(n,t))return null;const g=gateOk(n,t);if(!g.ok||(hand?manWin(n,g):g.st)>t+1e-9)return null;return g};
+  while(t<horizon-1e-9&&guard++<6000){doEvents(t);let pick=null,pg=null;if(refillNow()&&G.refMode==='la'){cast({n:LA},casts.length,0,t,true,'');continue}
    for(const p of H){const g=tryPick(p.n,1);if(g){pick=p;pg=g;break}}
    if(!pick&&LN.length){const L=LN[k%LN.length];for(const n of L.sk){const g=tryPick(n,0);if(g){pick={n,ch:chOf(n)};pg=g;break}}
     const dl=(L.d??10)/1000;k++;
     if(!pick){idle++;if(idle<LN.length){t+=dl;continue}
      // nothing ready on any line: jump to the next moment something is
-     let nx=evI<ev.length?ev[evI][0]:Infinity;for(const n of [...LN.flatMap(l=>l.sk),...H.map(p=>p.n)]){let rr=Math.max(t,manReady(n));if(GS[n]){const g=gateOk(n,rr);if(!g.ok)continue;rr=g.st}nx=Math.min(nx,rr)}
+     if((G.weave||refill)&&LA&&I[LA]){idle=0;cast({n:LA,ch:undefined},casts.length,0,t,true,'');continue} // left click held: the basic attack fills the gap and refills MP
+     let nx=evI<ev.length?ev[evI][0]:Infinity;for(const n of [...LN.flatMap(l=>l.sk),...H.map(p=>p.n)]){let rr=Math.max(t,manReady(n));if(GS[n]){const g=gateOk(n,rr);if(!g.ok)continue;rr=g.st}rr=payWhen(n,rr);nx=Math.min(nx,rr)}
      idle=0;if(!isFinite(nx)||nx>=horizon)break;t=Math.max(t+dl,nx);continue}
-    idle=0;const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'');t+=dl}
-   else if(pick){const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'')}
+    idle=0;if(pg.step){fireStep(pick.n,casts.length);t+=dl}else{const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'');t+=dl}}
+   else if(pick){if(pg.step)fireStep(pick.n,casts.length);else{const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'')}}
    else break;
    if(kill!==null&&(opt.stop||(opt.until!=null&&t>=opt.until)))break}}
  else{const P=R.pri.filter(p=>p.on&&I[p.n]);let guard=0;
-  while(t<horizon-1e-9&&P.length&&guard++<3000){doEvents(t);let pick=null;
-   let pg=null;for(const p of [...P.filter(p=>!inMac(R,p.n)),...P.filter(p=>inMac(R,p.n))]){if(manReady(p.n)>t+1e-9)continue;const g=gateOk(p.n,t);if(!g.ok||manWin(p.n,g)>t+1e-9)continue;pick=p;pg=g;break}
-   if(!pick){let nx=evI<ev.length?ev[evI][0]:Infinity;for(const p of P){let r=Math.max(t,manReady(p.n));if(GS[p.n]){const g=gateOk(p.n,r);if(!g.ok)continue;r=manWin(p.n,g)}nx=Math.min(nx,r)}
+  while(t<horizon-1e-9&&P.length&&guard++<6000){doEvents(t);let pick=null;if(refillNow()&&G.refMode==='la'){cast({n:LA},casts.length,0,t,true,'');continue}
+   let pg=null;for(const p of [...P.filter(p=>!inMac(R,p.n)),...P.filter(p=>inMac(R,p.n))]){const sx=stepOf(p.n);if(sx){if(canPay(sx.n,t)){pick=p;pg={step:1};break}continue}if(manReady(p.n)>t+1e-9)continue;if(!canPay(p.n,t))continue;const g=gateOk(p.n,t);if(!g.ok||manWin(p.n,g)>t+1e-9)continue;pick=p;pg=g;break}
+   if(!pick&&(G.weave||refill)&&LA&&I[LA]&&!P.some(p=>p.n===LA)){cast({n:LA},casts.length,0,t,true,'');continue}
+   if(!pick){let nx=evI<ev.length?ev[evI][0]:Infinity;for(const p of P){let r=Math.max(t,manReady(p.n));if(GS[p.n]){const g=gateOk(p.n,r);if(!g.ok)continue;r=manWin(p.n,g)}r=payWhen(p.n,r);nx=Math.min(nx,r)}
     if(!isFinite(nx)||nx>=horizon)break;t=nx;continue}
-   const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'');if(kill!==null&&(opt.stop||(opt.until!=null&&t>=opt.until)))break}}
- return {casts,wins,end:t,kill,dmg}}
+   if(pg.step)fireStep(pick.n,casts.length);else{const s2=weave(pick,casts.length,0,t,pg);cast(pick,casts.length,0,s2,true,'')}if(kill!==null&&(opt.stop||(opt.until!=null&&t>=opt.until)))break}}
+ return {casts,wins,end:t,kill,dmg,mpLow:Math.round(mpLow),mpEnd:Math.round(mp),refills}}
 // one cast: the pieces both the average and the dice use
-function castParts(a,d,cls,name,lv,i,ch){const t=skd(cls,name);if(!t)return null;const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
+// damage effects written in specialty text (multi-hit, crit, Perfect, Double, single-target bonuses…), for the skill that has them
+const SPM=new Map();
+function spMod(txs,mode){if(!txs||!txs.length)return null;const key=mode+'|'+(S.g.xHit??30)+'|'+(S.g.xLate??30)+'|'+(S.g.xCond??30)+'|'+txs.join('|');if(SPM.has(key))return SPM.get(key);const M={multi:0,perfect:0,dbl:0,crit:0,cdb:0,atkPct:0,critP:0,mult:1,always:0};let m,any=0;
+ const g=S.g;for(const t of txs){if((m=t.match(/^\+(\d+)% multi-hit$/i))){M.multi+=+m[1];any=1}else if(/(^|, )multi-hit$|^multi-hit on hit$/i.test(t)){M.multi+=1000;any=1}
+  if(/^Extra damage( on hit)?$/i.test(t)){M.mult*=1+(g.xHit??30)/100;any=1}
+  if(/^(Extra damage after 3s|Extra damage on landing|Delayed damage after 3s)$/i.test(t)){M.mult*=1+(g.xLate??30)/100;any=1}
+  if(/^Extra damage while burning$/i.test(t)){M.mult*=1+(g.xCond??30)/100;any=1}
+  if(mode==='pvp'&&/^Extra damage vs stunned\/knocked-down$/i.test(t)){M.mult*=1+(g.xCond??30)/100*.5;any=1}
+  if(mode==='pvp'&&(m=t.match(/^\+(\d+)% damage vs stunned\/knocked-down$/i))){M.mult*=1+m[1]/100*.5;any=1}
+  if(/^One extra hit$/i.test(t)){M.mult*=2;any=1}
+  if(/^Adds (\d+) strikes$/i.test(t)){M.hitsAdd=(M.hitsAdd||0)+(+t.match(/\d+/)[0]);any=1}
+  if((m=t.match(/^\+(\d+)% Perfect chance$/i))){M.perfect+=+m[1];any=1}if((m=t.match(/^\+(\d+)% Double Chance$/i))){M.dbl+=+m[1];any=1}
+  if((m=t.match(/^\+(\d+) Critical Hit$/i))){M.crit+=+m[1];any=1}if((m=t.match(/^\+(\d+)% crit damage$/i))){M.cdb+=+m[1];any=1}if(/^50% extra damage on crit$/i.test(t)){M.cdb+=50;any=1}
+  if((m=t.match(/^\+(\d+)% Attack$/i))){M.atkPct+=+m[1];any=1}if((m=t.match(/^\+(\d+)% skill crit$/i))){M.critP+=m[1]/100;any=1}if((m=t.match(/^Up to \+(\d+)% crit on fewer targets$/i))){M.critP+=m[1]/100;any=1}
+  if((m=t.match(/^Up to \+(\d+)% damage on fewer targets$/i))){M.mult*=1+m[1]/100;any=1}
+  if(mode==='pve'&&(m=t.match(/^\+(\d+)% damage vs CC-immune/i))){M.mult*=1+m[1]/100;any=1}
+  if(mode==='pvp'&&(m=t.match(/^\+(\d+)% PvP damage$/i))){M.mult*=1+m[1]/100;any=1}
+  if(/, crits$/i.test(t)){M.always=1;any=1}}
+ const r=any?M:null;SPM.set(key,r);return r}
+const spMult=(M,cls,n)=>M?M.mult*(M.hitsAdd?(((HITS[cls]||{})[n]||1)+M.hitsAdd)/((HITS[cls]||{})[n]||1):1):1;
+const spStats=(a,M)=>M?{...a,multi:(+a.multi||0)+M.multi,perfect:(+a.perfect||0)+M.perfect,dbl:(+a.dbl||0)+M.dbl,crit:(+a.crit||0)+M.crit,cdb:(+a.cdb||0)+M.cdb,atk:(+a.atk||0)*(1+M.atkPct/100)}:a;
+function castParts(a,d,cls,name,lv,i,ch){const SM=i&&i.tx&&name===i.n?spMod(i.tx,'pvp'):null;a=spStats(a,SM);const t=skd(cls,name);if(!t)return null;const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
  const h=hit(a,d),A=a.atk*(1+(a.wdb-d.wdt)/100)+a.pvpAtk,bs=cl((g.backPct??25)/100,0,1),cm=i&&i.charge&&ch!=null?chMult(i,ch):1;
  const frontB=cm*Math.max(0,(A+v('frontAtk'))*t.p/100+f-h.D-w('frontDef')*S.g.defF)*(1+(v('fadb')-w('fadt'))/100),backB=cm*Math.max(0,(A+v('backAtk'))*t.p/100+f-h.D-w('backDef')*S.g.defF)*(1+(v('badb')-w('badt'))/100);
  const front=1-bs,blkF=i&&i.unblock?0:(front>0?h.blockP/front:0);
- return {frontB,backB,bs,critAdd:cm*(v('critAtk')*t.p/100-w('critDef')*S.g.defF),Bm:Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critP:i&&i.crit?1:h.critP,critX:1.5+(a.cdb-d.cdt)/100,
+ return {frontB,backB,bs,critAdd:cm*(v('critAtk')*t.p/100-w('critDef')*S.g.defF),Bm:Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critP:i&&i.crit||(SM&&SM.always)?1:Math.min(1,h.critP+(SM?SM.critP:0)),critX:1.5+(a.cdb-d.cdt)/100,
   dblP:h.dblP,dblX:g.dblX,endP:h.endP,blkF,red:g.blockRed/100,evaP:i&&i.unblock?0:h.evaP,perfP:cl(v('perfect')-w('perfRes'),0,100)/100,r:(g.perfX??10)/100,
-  multiP:cl(v('multi')-w('multiRes'),0,100)/100,mX:(g.multiX??33)/100,sc:g.pvpScale/100,restP:restP(a,d),restX:(g.restX??10)/100}}
+  multiP:cl(v('multi')-w('multiRes'),0,100)/100,mX:(g.multiX??33)/100,sc:g.pvpScale/100*spMult(SM,cls,name),restP:restP(a,d),restX:(g.restX??10)/100,_sm:SM}}
 function castAvg(p){if(!p)return 0;const body=((1-p.bs)*p.frontB*(1-p.blkF*p.red)+p.bs*p.backB)*(1+p.critP*(p.critX-1))+p.critP*p.critAdd*p.critX*(1-(1-p.bs)*p.blkF*p.red);
  return body*p.Bm*(1+p.dblP*(p.dblX-1))*(1-.5*p.endP)*(1-p.evaP)*(1+p.perfP*p.r)*(1+p.multiP*p.mX)*p.sc}
 function castRoll2(p,R){if(!p||R()<p.evaP)return {x:0,crit:false};const back=R()<p.bs,perf=R()<p.perfP,u=perf?1+p.r:1-p.r+2*p.r*R(),crit=R()<p.critP;
@@ -1024,19 +1158,20 @@ function rotData(){const {sk,cls,R,G}=rotSt(),TS=tryStats(),rawT=S.cmp?TS.t:S.no
  const theoCC=theo&&theo.cc&&TCC[theo.name]?{label:TCC[theo.name]+' '+theo.val+'s',p:land(bT,O,theo.cc,theo.p*100,'theo')/PER,theo:1}:null;
  const PPs=(PASV[cls]||[]).find(P=>P.proc&&skd(cls,P.n)),pproc=PPs?{p:.5,cd:1,avg:(skillHit(bT,O,cls,PPs.n,plv(sk,PPs.n))||{avg:0}).avg/((1-hit(bT,O).evaP)||1)}:null;
  return {sk,cls,R,G,I,BF,O,bT,bN:keep(rawN),rawN,CCL,theo,theoCC,pproc}}
-function rotRender(){const box=document.getElementById('rotBox');if(!box||document.body.dataset.view!=='rot')return;
- const D=rotData(),{sk,cls,R,G,I,BF,O,bT,bN}=D;
+function rotInit(D){const {cls,R,I,BF,O,bT}=D;
  const names=Object.keys(I),fresh=!R.pri.length;R.pri=R.pri.filter(p=>names.includes(p.n));for(const n of names)if(!R.pri.some(p=>p.n===n))R.pri.push({n,on:!!I[n].dmg||!!(NOCD[cls]||{})[n]||BF.some(b=>b.by===n)});
- if(fresh){const av=n=>{const i=I[n],p=castParts(bT,O,cls,n,i.lv,i,i.charge?CH_ST:null);return p?castAvg(p):-1},key=n=>{const i=I[n];return (GATESPEC[cls]||{})[n]&&!(GATESPEC[cls][n].stagger)?3e9:i.cdS<.05?-1e9+av(n):av(n)};R.pri.sort((a,b)=>key(b.n)-key(a.n))}
- const simple=R.mode==='simple',mode=simple?'simple':'detail',one=rotSim(D,{mode,horizon:simple?R.len:1e9,loops:1}),evT=one.casts;
+ if(fresh){const av=n=>{const i=I[n],p=castParts(bT,O,cls,n,i.lv,i,i.charge?CH_ST:null);return p?castAvg(p):-1},key=n=>{const i=I[n];return (GATESPEC[cls]||{})[n]&&!(GATESPEC[cls][n].stagger)?3e9:i.cdS<.05?-1e9+av(n):av(n)};R.pri.sort((a,b)=>key(b.n)-key(a.n))}}
+function rotRender(){const box=document.getElementById('rotBox');if(!box||S.sheet!=='rot')return;
+ const D=rotData(),{sk,cls,R,G,I,BF,O,bT,bN}=D;rotInit(D);
+ const PVE=G.rmode==='pve',simple=R.mode==='simple',mode=simple?'simple':'detail',one=rotSim(D,{mode,horizon:simple?R.len:1e9,loops:1,boss:PVE||undefined}),evT=one.casts;
  let evN=null;if(S.cmp&&S.sk.now.cls===cls){const IN=rotInfo(S.sk.now,D.rawN);evN=rotSim({...D,I:IN,theo:theoOf((S.theo||{}).now)},{mode,horizon:simple?R.len:1e9,loops:1,base:bN}).casts}
  const procs=Object.values(I).some(i=>i.efx.some(e=>e.p<1||e.on!=='cast'));
- const tabs=`<div class="seg rmode" role="tablist"><button data-rmode="simple" aria-pressed="${simple}">Simple (priority, like a macro)</button><button data-rmode="detail" aria-pressed="${!simple}">Detailed (every cast)</button></div>`;
+ const tabs=`<div class="seg rfight" role="tablist" style="margin-right:8px"><button data-rfight="pvp" aria-pressed="${!PVE}">PvP · vs ${esc(S.oppCls)}</button><button data-rfight="pve" aria-pressed="${PVE}">PvE · Ludra</button></div><div class="seg rmode" role="tablist"><button data-rmode="simple" aria-pressed="${simple}">Simple (priority, like a macro)</button><button data-rmode="detail" aria-pressed="${!simple}">Detailed (every cast)</button></div>`;
  const chip=i=>{const bf=BF.filter(b=>b.by===i.n),gs=(GATESPEC[cls]||{})[i.n],opens=Object.keys(GATES[cls]||{}).filter(g=>GATES[cls][g][i.n]&&I[g]),nc=(NOCD[cls]||{})[i.n];
   const meas=(ANIM[cls]||{})[i.n]!=null&&R.anim[i.n]==null;
   return `<small>${cdText(i,R)} · ${Math.round(rotAnim({n:i.n,ch:0},I,R,G)*1000)} ms${meas?' (measured)':''}${i.charge?` · charge 1 / 2 / Max, ${r1(chargeT(i.n,R,G))}s per stage`:''}${i.speed>1?` · skill speed +${Math.round((i.speed-1)*100)}%`:''}${bf.length?' · buff '+bf.map(b=>b.dur+'s'+(b.full?' at Max':'')).join('/'):''}${opens.length?' · opens '+opens.join(', '):''}${gs?' · needs '+needText(gs):''}${nc?` · ${esc(nc.to)} has no cooldown for ${nc.dur}s`:''}${i.efx.map(e=>' · '+fxText(e)).join('')}${i.dmg?'':' · no damage data'}</small>`};
  const LA=lightOf(cls),HV=heavyOf(cls);
- const mwToggles=(n,ch)=>`<span class="mw">${macLines(R).length?`<span class="tag sm">${lineOf(R,n)>=0?'Macro line '+(lineOf(R,n)+1):'By hand'}</span>`:`<label class="chk sm" title="In your in-game macro. Off = you press it by hand: it beats the macro, but costs your reaction time after it comes off cooldown${I[n]&&I[n].noCd?', and gets no macro cancel':''}"><input type="checkbox" data-rmac="${esc(n)}" ${inMac(R,n)?'checked':''}> In macro</label>`}${n===LA?'<span class="mute sm">light attack (what you weave)</span>':NOWEAVE(n,ch??(I[n]&&I[n].charge?CH_ST:null))?'<span class="mute sm">can\'t be woven at Max</span>':`<label class="chk sm" title="Weave a ${esc(LA||'light attack')} before it (left click held)"><input type="checkbox" data-rwv="${esc(n)}" ${wvOn(R,n)?'checked':''} ${G.weave?'':'disabled'}> Weave ${esc(LA||'light attack')} first</label>`}</span>`;
+ const mwToggles=(n,ch)=>`<span class="mw">${macLines(R).length?`<span class="tag sm">${lineOf(R,n)>=0?'Macro line '+(lineOf(R,n)+1):'By hand'}</span>`:`<label class="chk sm" title="In your in-game macro. Off = you press it by hand: it beats the macro, but costs your reaction time after it comes off cooldown${I[n]&&I[n].noCd?', and gets no macro cancel':''}"><input type="checkbox" data-rmac="${esc(n)}" ${inMac(R,n)?'checked':''}> In macro</label>`}${n===LA?'<span class="mute sm">light attack (what you weave)</span>':NOWEAVE(n,ch??(I[n]&&I[n].charge?CH_ST:null))?'<span class="mute sm">can\'t be woven at Max</span>':''}</span>`;
  // specialties right in the rotation: small pills, tap to switch; same build as the Skills tab
  const spStrip=n=>{const {ms:MS,sl:SL}=CLASSDATA[cls],m=MS.find(x=>x[0]===n);
   if(m){const c=sk.ms[n],lv=effLv(sk,n,c.lv),slots=slotsAt(lv),used=c.sp.filter(i=>lv>=SPEC_LV[i]).length;
@@ -1053,13 +1188,13 @@ function rotRender(){const box=document.getElementById('rotBox');if(!box||docume
  const chIn=n=>`<label class="chin">Charge time per stage <input type="number" step="0.05" min="0" max="5" data-rcht="${esc(n)}" value="${chargeT(n,R,G)}">s</label>`;
  let top='';
  if(simple){top=`<p class="mute" style="margin:0 0 6px">Tick the skills you use and put them in priority order: at every moment the first ticked skill that is off cooldown (and has its window) is cast. Untick “In macro” for skills you press by hand: hand presses always beat the macro in game, so they go first once your reaction time has passed. Charge skills use the stage you pick.</p>
-  ${macEd()}<div class="rpri">${R.pri.map((p,j)=>{const i=I[p.n];return `<div class="rp${p.on?'':' off'}"><label class="chk"><input type="checkbox" data-rpon="${j}" ${p.on?'checked':''}> <b>${j+1}. ${esc(p.n)}</b></label>${mwToggles(p.n,p.ch)}${chip(i)}${p.on?spStrip(p.n):''}
+  ${macEd()}<div class="rpri">${R.pri.map((p,j)=>{const i=I[p.n];return `<div class="rp${p.on?'':' off'}" draggable="true" data-prij="${j}" title="Drag to reorder"><label class="chk"><input type="checkbox" data-rpon="${j}" ${p.on?'checked':''}> <b>${j+1}. ${esc(p.n)}</b></label>${mwToggles(p.n,p.ch)}${chip(i)}${p.on?spStrip(p.n):''}
    ${i.charge?`<span class="seg sm">${[1,2,3].map(s=>`<button data-rpch="${j}" data-v="${s}" aria-pressed="${(p.ch??CH_ST)===s}">${s===3?'Max':s}</button>`).join('')}</span>${chIn(p.n)}`:''}
    <span class="rpb"><button data-rpmv="${j}" data-v="-1" aria-label="Move ${esc(p.n)} up" ${j?'':'disabled'}>↑</button><button data-rpmv="${j}" data-v="1" aria-label="Move ${esc(p.n)} down" ${j<R.pri.length-1?'':'disabled'}>↓</button></span></div>`}).join('')}</div>
   <div class="irow rset"><label>Fight length <input type="number" min="5" max="180" step="5" data-rlen="1" value="${R.len}">s</label><button data-rcopy="1">Copy this into Detailed</button></div>`}
  else top=`<div class="rpal">${Object.values(I).map(i=>`<button class="rchip${i.dmg?'':' nod'}" draggable="true" data-rp="${esc(i.n)}" title="Drag onto the bar, or tap to add at the end">${esc(i.n)}${chip(i)}</button>`).join('')}</div>`;
  // bar
- const PX=simple?Math.max(18,Math.min(70,1100/Math.max(1,one.end))):70,lanes=[];for(const w of one.wins)if(!lanes.includes(w.k))lanes.push(w.k);
+ const PX=(simple?60:80)*(+G.zoom||2),lanes=[];for(const w of one.wins)if(!lanes.includes(w.k))lanes.push(w.k);
  const LH=18,tp=lanes.length*LH+4,W=Math.max(600,Math.ceil((one.end+3)*PX)+40),H=tp+50+20,col=k=>ROTC[lanes.indexOf(k)%ROTC.length];
  let bars='';one.wins.forEach(w=>{const y=lanes.indexOf(w.k)*LH;bars+=`<div class="rwin" style="left:${w.start*PX}px;width:${Math.max(2,(w.end-w.start)*PX)}px;top:${y}px;background:${col(w.k)}33;border-color:${col(w.k)}" title="${esc(w.n)} from ${esc(w.from)}: ${r1(w.start)}s → ${r1(w.end)}s"><span>${esc(w.n)}</span></div>`});
  let items='';evT.forEach((c,j)=>{if(c.wait>0.05)items+=`<div class="rwait" style="left:${(c.start-c.wait)*PX}px;width:${c.wait*PX}px;top:${tp}px" title="Waiting ${r1(c.wait)}s${simple?' (nothing ready)':' for '+esc(c.n)}">${c.wait*PX>34?r1(c.wait)+'s':''}</div>`;
@@ -1073,7 +1208,8 @@ function rotRender(){const box=document.getElementById('rotBox');if(!box||docume
   ${mwToggles(sel.n,sel.ch)}${spStrip(sel.n)}<button data-rmv="-1">← Earlier</button><button data-rmv="1">Later →</button><button data-rdup="1">Duplicate</button><button data-rdel="1">Remove</button>${sel.ok?'':`<span class="bad">${esc(sel.why)}</span>`}</div>`:'';
  // results
  const sumT=evT.reduce((s,c)=>s+c.avg,0),sumN=evN?evN.reduce((s,c)=>s+c.avg,0):null,dur=one.end||0,hp=O.hp||30000;let res='';
- if(evT.some(c=>c.p)){const HZ=150,loops=Math.max(1,Math.ceil(HZ/Math.max(.5,dur))),long=rotSim(D,{mode,horizon:HZ,loops}),mk=rotMarkov(long.casts,hp);
+ if(PVE){const C=pveCalc();res=C?`<p class="mute sm" style="margin:10px 0 4px">PvE: the same rotation on Ludra (a boss, so stun and knockdown skills unlock on 7% per hit), using the PvE formula, party buffs and debuffs from the PvE tab, over its ${Math.round(C.dur)}s fight length.</p>`+C.big+C.table:''}
+ else if(evT.some(c=>c.p)){const HZ=150,loops=Math.max(1,Math.ceil(HZ/Math.max(.5,dur))),long=rotSim(D,{mode,horizon:HZ,loops}),mk=rotMarkov(long.casts,hp);
   // Monte Carlo: every fight re-runs the timeline with its own dice, so chance resets move casts around
   const n=G.sims||1500,RR=rng(12345),kills=[],cnt={},dsum={},KEYS=[...new Set([...Object.keys(I),...Object.keys(I).flatMap(x=>chainSteps(sk,cls,x).map(y=>y.n))])];let miss=0;
   for(let s=0;s<n;s++){const r=rotSim(D,{mode,horizon:HZ,loops,rand:RR,hp,until:simple?R.len:dur});if(r.kill===null)miss++;else kills.push(r.kill);
@@ -1083,15 +1219,16 @@ function rotRender(){const box=document.getElementById('rotBox');if(!box||docume
   const k10=q(.1),k50=q(.5),k90=q(.9),end=Math.max(mk.length?mk[mk.length-1][0]:0,kills.length?kills[kills.length-1]:0)||1;
   const cdf=(()=>{const X=v=>40+v/end*350,Y=v=>80-70*v;let d='M40,80';for(const [tt,pp] of mk)d+=`L${X(tt).toFixed(1)},${Y(pp).toFixed(1)}`;
    let kd='',i=0;for(let s=0;s<=60;s++){const tt=end*s/60;while(i<kills.length&&kills[i]<=tt)i++;kd+=(s?'L':'M')+X(tt).toFixed(1)+','+Y(i/n).toFixed(1)}
+   let ad='M40,80',acc=0;const lc=long.casts.filter(c=>c.ok&&c.avg>0).sort((a,b)=>a.start-b.start);for(const c of lc){if(c.start>end)break;ad+=`L${X(c.start).toFixed(1)},${Y(Math.min(1,acc/hp)).toFixed(1)}`;acc+=c.avg;ad+=`L${X(c.start).toFixed(1)},${Y(Math.min(1,acc/hp)).toFixed(1)}`;if(acc>=hp)break}
    return `<svg viewBox="0 0 400 100" class="rhist" role="img" aria-label="Chance they are dead by each time"><line x1="40" x2="390" y1="80" y2="80" stroke="var(--line)"/><line x1="40" x2="390" y1="10" y2="10" stroke="var(--line)" stroke-dasharray="3 3"/><line x1="40" x2="390" y1="45" y2="45" stroke="var(--line)" stroke-dasharray="3 3"/>
     <text x="34" y="13" font-size="9" fill="var(--mute)" text-anchor="end">100%</text><text x="34" y="48" font-size="9" fill="var(--mute)" text-anchor="end">50%</text><text x="34" y="83" font-size="9" fill="var(--mute)" text-anchor="end">0</text>
-    <path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="${kd}" fill="none" stroke="var(--cy)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="40" y="96" font-size="9" fill="var(--mute)">0s</text><text x="390" y="96" font-size="9" fill="var(--mute)" text-anchor="end">${r1(end)}s</text></svg>
-    <div class="legend"><span><i style="background:var(--gold)"></i>Markov chain over HP states${procs&&G.procs?' (fixed timeline, no chance resets)':''}</span><span><i style="background:var(--cy)"></i>Monte Carlo (${n.toLocaleString()} fights${procs&&G.procs?', chance resets rolled':''})</span></div>`})();
+    <path d="${ad}" fill="none" stroke="var(--good)" stroke-width="1.5" opacity=".8"/><path d="${d}" fill="none" stroke="var(--gold)" stroke-width="2"/><path d="${kd}" fill="none" stroke="var(--cy)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="40" y="96" font-size="9" fill="var(--mute)">0s</text><text x="390" y="96" font-size="9" fill="var(--mute)" text-anchor="end">${r1(end)}s</text></svg>
+    <div class="legend"><span><i style="background:var(--good)"></i>Average damage dealt, % of their HP</span><span><i style="background:var(--gold)"></i>Chance dead: Markov chain over HP states${procs&&G.procs?' (fixed timeline, no chance resets)':''}</span><span><i style="background:var(--cy)"></i>Monte Carlo (${n.toLocaleString()} fights${procs&&G.procs?', chance resets rolled':''})</span></div>`})();
   const perCast=[...new Map(evT.filter(c=>c.p).map(c=>[c.n+(c.ch!=null?' · '+chName(c.ch):''),c])).entries()].map(([lab,c])=>{const xs=castSamples(c.p,500,7+c.idx);return [lab,pct(xs,.1),c.avg,pct(xs,.9),xs[xs.length-1]]});
   const used=Object.keys(cnt).filter(k=>cnt[k][cnt[k].length-1]>0),cw=simple?R.len:dur;
-  res=`<div class="rres"><div class="rk"><span>${simple?'Fight length':'One pass'}</span><b>${r1(dur)}s</b></div><div class="rk"><span>Average damage${simple?'':' per pass'}${S.cmp&&sumN!==null?' (Now → Try)':''}</span><b>${S.cmp&&sumN!==null?Math.round(sumN).toLocaleString()+' → ':''}${Math.round(sumT).toLocaleString()}</b></div><div class="rk"><span>Damage per second</span><b>${dur?Math.round(sumT/dur).toLocaleString():'—'}</b></div>
+  res=`<div class="rres"><div class="rk"><span>${simple?'Fight length':'One pass'}</span><b>${r1(dur)}s</b></div><div class="rk"><span>Lowest MP (of ${(G.mpMax??3800).toLocaleString()})</span><b style="color:${one.mpLow<200?'var(--bad)':'inherit'}">${(one.mpLow??0).toLocaleString()}</b>${one.mpLow<200?'<span>runs dry: skills get skipped</span>':''}${one.refills?`<span>${one.refills}× switched to left click to refill</span>`:''}</div><div class="rk"><span>Average damage${simple?'':' per pass'}${S.cmp&&sumN!==null?' (Now → Try)':''}</span><b>${S.cmp&&sumN!==null?Math.round(sumN).toLocaleString()+' → ':''}${Math.round(sumT).toLocaleString()}</b></div><div class="rk"><span>Damage per second</span><b>${dur?Math.round(sumT/dur).toLocaleString():'—'}</b></div>
    <div class="rk"><span>Chance their ${Math.round(hp).toLocaleString()} HP is gone by ${r1(dur)}s</span><b>${(100*pIn).toFixed(0)}%</b></div><div class="rk"><span>Time to kill (10% / 50% / 90% of fights)</span><b>${k50!=null?`${r1(k10)} / ${r1(k50)} / ${k90!=null?r1(k90):'>'+HZ}s`:'not within '+HZ+'s'}</b></div></div>
-   <p class="mute" style="margin:8px 0 0">Chance they are dead by each moment, ${simple?'running the priority list':'looping the bar'} for up to ${HZ}s. Every crit, Double, Perfect, Multi-Hit, block, endure, evade, Restoration heal and weapon roll is dice.${miss?` ${(100*miss/n).toFixed(0)}% of simulated fights didn't finish them.`:''}</p>${cdf}
+   <p class="mute" style="margin:8px 0 0">Green is your average damage piling up from the first hit; gold and blue are the chance they are already dead at each moment, which stays at 0 until even a lucky run can have done their full HP. ${simple?'Runs the priority list':'Loops the bar'} for up to ${HZ}s. Every crit, Double, Perfect, Multi-Hit, block, endure, evade, Restoration heal and weapon roll is dice.${miss?` ${(100*miss/n).toFixed(0)}% of simulated fights didn't finish them.`:''}</p>${cdf}
    ${(()=>{const vary=used.some(k=>pct(cnt[k],.1)!==pct(cnt[k],.9)),tot=used.reduce((a,k)=>a+dsum[k].reduce((x,y)=>x+y,0)/n,0),rows=used.map(k=>({k,avg:dsum[k].reduce((x,y)=>x+y,0)/n})).sort((a,b)=>b.avg-a.avg);
     return `<details class="more" open><summary>Casts and damage in ${r1(cw)}s</summary><table class="chg rtab"><tr><th>Skill</th><th>Casts</th><th>Damage, low (10%)</th><th>Average</th><th>High (90%)</th><th>Share</th></tr>${rows.map(({k,avg})=>{const lo=pct(cnt[k],.1),md=pct(cnt[k],.5),hi=pct(cnt[k],.9);return `<tr><td>${(CHSTEP[cls]||{})[k]?'↳ ':''}${esc(k)}${k===LA?' <span class="mute sm">(woven)</span>':''}${(CHSTEP[cls]||{})[k]?` <span class="mute sm">chain of ${esc(CHSTEP[cls][k])}${CHSTEP[cls][k]===LA?', woven':''}</span>`:''}</td><td>${lo===hi?md:`${md} <span class="mute sm">(${lo}–${hi})</span>`}</td><td>${Math.round(pct(dsum[k],.1)).toLocaleString()}</td><td><b>${Math.round(avg).toLocaleString()}</b></td><td>${Math.round(pct(dsum[k],.9)).toLocaleString()}</td><td>${tot?Math.round(avg/tot*100)+'%':'—'}</td></tr>`}).join('')}</table>
      <p class="mute sm" style="margin:4px 0 0">Over ${n.toLocaleString()} simulated fights. ${vary?'Cast counts vary because of rolled chance resets, crits that open skills, or block/evade windows.':'Cast counts are the same in every fight; the damage range comes from the dice on each hit.'}</p></details>`})()}
@@ -1108,12 +1245,15 @@ function rotRender(){const box=document.getElementById('rotBox');if(!box||docume
    <table class="chg rtab"><tr><th>Combat Speed</th><th>${simple?'Damage in '+R.len+'s':'Damage per pass'}</th>${simple?'':'<th>Pass length</th>'}${top.map(n=>`<th>${esc(n)} casts</th>`).join('')}</tr>${out.map(o=>`<tr><td>${r1(o.cs)}%${o.tag?' (you)':''}</td><td><b>${Math.round(o.dm).toLocaleString()}</b>${o.cs!==cur&&res0.dm?` <span class="tag good">+${r1((o.dm/res0.dm-1)*100)}%</span>`:''}</td>${simple?'':`<td>${r1(o.end)}s</td>`}${top.map(n=>{const x=o.c[n],y=res0.c[n],d=x.md-y.md,more=o.cs===cur?0:x.v.filter((v,j)=>v>y.v[j]).length/x.v.length;return `<td>${cnt(x)}${o.cs!==cur&&d?` <span class="tag good">${d>0?'+':''}${d}</span>`:''}${o.cs!==cur&&o.N>1&&more>0?`<br><small class="mute">more casts in ${Math.round(more*100)}% of fights</small>`:''}</td>`}).join('')}</tr>`).join('')}</table></details>`}
  box.innerHTML=`${tabs}${top}
   <div class="irow rset"><label>Your Combat Speed <input type="number" step="0.1" min="0" max="250" data-rg="cs" value="${G.cs}">%</label><label>Default animation at 0% <input type="number" step="0.01" min="0.1" max="5" data-rg="anim" value="${G.anim}">s</label><label>Default charge time per stage <input type="number" step="0.05" min="0" max="5" data-rg="chargeT" value="${G.chargeT}">s</label><label>Macro cancel at 0% <input type="number" step="0.01" min="0.1" max="2" data-rg="cancel" value="${G.cancel}">s</label>${simple?'':'<button data-rclr="1">Clear bar</button>'}</div>
-  <div class="irow rset"><label class="chk"><input type="checkbox" data-rgb="weave" ${G.weave?'checked':''}> Hold left click to weave${LA?' '+esc(LA):''}</label><label>Light attack → skill gap at 0% <input type="number" step="0.005" min="0" max="1" data-rg="wvGap" value="${G.wvGap??.133}">s</label><label>Your reaction time for hand-pressed skills <input type="number" step="0.01" min="0" max="1" data-rg="manLag" value="${G.manLag??.15}">s</label></div>
+  <div class="irow rset"><label class="chk"><input type="checkbox" data-rgb="weave" ${G.weave?'checked':''}> Hold left click (weave ${LA?esc(LA):'basic attack'})</label><span class="mute sm" style="flex-basis:100%">${G.weave?`On: ${esc(LA||'your basic attack')} goes out between macro skills and whenever nothing in the macro is ready. Each one costs its own cast time (macro cancel speed), so it only pays off if it does more damage per second than the skill it delays.`:'Off: the macro cancels its own animations: every skill in the macro is cut short by the next one (10 ms between checks), with no basic attacks in between.'}</span><label>Your reaction time for hand-pressed skills <input type="number" step="0.01" min="0" max="1" data-rg="manLag" value="${G.manLag??.15}">s</label></div>
   <div class="irow rset"><label class="chk"><input type="checkbox" data-rgb="stagger" ${G.stagger?'checked':''}> Target is Staggered</label><label class="chk"><input type="checkbox" data-rgb="csBP" ${G.csBP?'checked':''}> Use Combat Speed breakpoints</label><label class="chk"><input type="checkbox" data-rgb="csCharge" ${G.csCharge?'checked':''}> Combat Speed also speeds charging</label><label class="chk"><input type="checkbox" data-rgb="procs" ${G.procs?'checked':''}> Roll chance resets in the simulation</label><label>Their hits on you per second <input type="number" step="0.1" min="0" max="10" data-rg="inc" value="${G.inc}"></label></div>
+  <div class="irow rset"><label class="chk"><input type="checkbox" data-rgb="boss" ${G.boss?'checked':''}> Target is a boss (can't be stunned or knocked down; skills that need it unlock on a 7% chance per hit)</label><label>Max MP <input type="number" step="50" min="100" max="20000" data-rg="mpMax" value="${G.mpMax??3800}"></label><label>Natural MP regen per second <input type="number" step="5" min="0" max="2000" data-rg="mpReg" value="${G.mpReg??25}"></label><label class="chk"><input type="checkbox" data-rgb="mpPot" ${G.mpPot?'checked':''}> Mana Potion (−20% MP cost)</label><label>Chain step window <input type="number" step="0.5" min="0.5" max="10" data-rg="chainWin" value="${G.chainWin??3}">s</label></div>
+  <div class="irow rset"><label class="chk"><input type="checkbox" data-rgb="refill" ${G.refill?'checked':''}> Low MP: refill with left click (${esc(LA||'basic attack')})</label><span class="seg sm"><button data-rref="both" aria-pressed="${G.refMode!=='la'}">Hold left + right click (macro keeps going)</button><button data-rref="la" aria-pressed="${G.refMode==='la'}">Left click only</button></span><label>when MP falls to <input type="number" step="1" min="0" max="99" data-rg="refLo" value="${G.refLo??3}">%</label><span class="seg sm"><button data-rrb="mp" aria-pressed="${G.refBy!=='time'}">until MP is back to</button><button data-rrb="time" aria-pressed="${G.refBy==='time'}">for a set time</button></span>${G.refBy==='time'?`<label>hold for <input type="number" step="0.5" min="0.5" max="60" data-rg="refSec" value="${G.refSec??5}">s</label>`:`<label><input type="number" step="5" min="5" max="100" data-rg="refHi" value="${G.refHi??100}">%</label>`}</div>
+  ${arcBox()}
   <p class="mute" style="margin:4px 0 0">Cooldowns include specialty cuts and your ${r1(bT.cdr||0)}% Cooldown Reduction. Specialties that cut or reset other cooldowns ("Punishment cooldown −1s on hit") apply on every cast. Chance resets (on crit, on block, on evade, or a flat %) never show on the bar: they're rolled in each simulated fight, and block/evade ones use how often they hit you. Combat Speed shortens animations${G.csCharge?' and charging':''}: time = time at 0% ÷ (1 + Combat Speed). Skills marked “measured” use timings ${ANIM_SRC.toLowerCase()}; the rest use the default. Tap a skill on the Detailed bar to set your own. Weaving: with left click held, a ${esc(LA||'light attack')} goes out after each skill's after-delay and the next skill cancels it, so it adds its damage (and its specialties, like cooldown cuts) for a ${Math.round((G.wvGap??.133)/(1+effCS(G.cs||0,cls,G)/100)*1000)} ms gap. No-cooldown spam skills in the macro use the macro cancel time; pressed by hand they play their full animation.</p>
-  <div class="rscroll"><div class="rbar" id="rbar" style="width:${W}px;height:${H}px">${bars}<div class="rlane" style="top:${tp}px"></div>${items}<div class="rtick" style="top:${tp+48}px">${ticks}</div><div class="rmark" id="rmark" hidden><span id="rmarkT"></span></div></div></div>
+  <div class="rzoom"><span class="mute sm">Bar zoom</span><button data-rzoom="0.5">−</button><b>${Math.round((+G.zoom||2)*50)}%</b><button data-rzoom="2">+</button><span class="mute sm">scroll sideways to follow the fight</span></div><div class="rscroll"><div class="rbar" id="rbar" style="width:${W}px;height:${H}px">${bars}<div class="rlane" style="top:${tp}px"></div>${items}<div class="rtick" style="top:${tp+48}px">${ticks}</div><div class="rmark" id="rmark" hidden><span id="rmarkT"></span></div></div></div>
   ${!simple&&!R.seq.length?'<p class="mute" style="margin:6px 0 0">Drag skills onto the bar (or tap them) to build a rotation.</p>':''}${selEd}${res}${bpH}`;
- const bar=document.getElementById('rbar');if(!simple){bar.ondragover=e=>{e.preventDefault();rotHover(e,PX,tp)};bar.ondragleave=()=>{document.getElementById('rmark').hidden=true};bar.ondrop=e=>{e.preventDefault();rotDrop(e,PX)}}
+ setTimeout(vfUpd);const bar=document.getElementById('rbar');if(!simple){bar.ondragover=e=>{e.preventDefault();rotHover(e,PX,tp)};bar.ondragleave=()=>{document.getElementById('rmark').hidden=true};bar.ondrop=e=>{e.preventDefault();rotDrop(e,PX)}}
  bar._ev=evT.filter(c=>!c.weave&&!c.step);ROTLAST=one}
 function rotIdxAt(e,PX){const bar=document.getElementById('rbar'),x=e.clientX-bar.getBoundingClientRect().left,ev=bar._ev||[];let i=ev.length;for(let j=0;j<ev.length;j++){if(x<(ev[j].start+(ev[j].end-ev[j].start)/2)*PX){i=j;break}}return i}
 function rotHover(e,PX,tp){const D=rotData(),{R}=D,i=rotIdxAt(e,PX),it=ROTDRAG&&ROTDRAG.it;const mk=document.getElementById('rmark'),tx=document.getElementById('rmarkT');if(!it){mk.hidden=true;return}
@@ -1127,6 +1267,11 @@ function rotDrop(e,PX){const {R}=rotSt(),i=rotIdxAt(e,PX);if(!ROTDRAG)return;con
  ROTDRAG=null;save();rotRender()}
 document.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('[data-rp],[data-ri]');if(!p)return;const {R}=rotSt();
  ROTDRAG=p.dataset.rp!==undefined?{it:{n:p.dataset.rp},from:-1}:{it:R.seq[+p.dataset.ri],from:+p.dataset.ri};try{e.dataTransfer.setData('text/plain',ROTDRAG.it.n);e.dataTransfer.effectAllowed='move'}catch(_){}});
+let PRIDRAG=-1;
+document.addEventListener('dragstart',e=>{const r=e.target.closest&&e.target.closest('[data-prij]');if(!r)return;PRIDRAG=+r.dataset.prij;r.classList.add('drg');try{e.dataTransfer.setData('text/plain','pri');e.dataTransfer.effectAllowed='move'}catch(_){}});
+document.addEventListener('dragover',e=>{if(PRIDRAG<0)return;const r=e.target.closest&&e.target.closest('[data-prij]');if(!r)return;e.preventDefault();for(const x of document.querySelectorAll('.rp.dov,.rp.dovb'))x.classList.remove('dov','dovb');const bb=r.getBoundingClientRect();r.classList.add(e.clientY>bb.top+bb.height/2?'dovb':'dov')});
+document.addEventListener('drop',e=>{if(PRIDRAG<0)return;const r=e.target.closest&&e.target.closest('[data-prij]');if(!r)return;e.preventDefault();const {R}=rotSt(),bb=r.getBoundingClientRect();let to=+r.dataset.prij+(e.clientY>bb.top+bb.height/2?1:0);const from=PRIDRAG;PRIDRAG=-1;if(to>from)to--;if(to!==from){const [x]=R.pri.splice(from,1);R.pri.splice(to,0,x)}save();rotRender();if(S.view==='pve')pveRender()});
+document.addEventListener('dragend',()=>{PRIDRAG=-1;for(const x of document.querySelectorAll('.rp.drg,.rp.dov,.rp.dovb'))x.classList.remove('drg','dov','dovb')});
 document.addEventListener('dragend',()=>{ROTDRAG=null;const m=document.getElementById('rmark');if(m)m.hidden=true});
 document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest('button[data-view]');if(v){setView(v.dataset.view);return}
  const b=e.target.closest&&e.target.closest('#rotBox button,#rotBox [data-ri]');if(!b)return;const {R}=rotSt(),d=b.dataset;
@@ -1150,8 +1295,12 @@ document.addEventListener('click',e=>{const v=e.target.closest&&e.target.closest
  else if(d.rcopy){if(ROTLAST){R.seq=ROTLAST.casts.filter(c=>c.ok&&!c.weave&&!c.step).map(c=>c.ch!=null?{n:c.par||c.n,ch:c.ch}:{n:c.par||c.n});R.mode='detail';ROTSEL=-1}}
  else return;
  save();rotRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rzoom]');if(!b)return;const {G}=rotSt();G.zoom=cl((+G.zoom||2)*+b.dataset.rzoom,.25,8);save();rotRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rrb]');if(!b)return;rotSt().G.refBy=b.dataset.rrb;save();rotRender();if(S.view==='pve')pveRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rref]');if(!b)return;rotSt().G.refMode=b.dataset.rref;save();rotRender();if(S.view==='pve')pveRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rfight]');if(!b)return;const {G}=rotSt();G.rmode=b.dataset.rfight;G.boss=G.rmode==='pve';save();rotRender();vfUpd()});
 document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closest('#rotBox'))return;const {R,G}=rotSt();
- if(t.dataset.rg){G[t.dataset.rg]=Math.max(0,+t.value||0);if(!/^(cs|inc|chargeT|wvGap|manLag)$/.test(t.dataset.rg)&&!G[t.dataset.rg])G[t.dataset.rg]=.1}
+ if(t.dataset.rg){G[t.dataset.rg]=Math.max(0,+t.value||0);if(!/^(cs|inc|chargeT|wvGap|manLag|mpReg|refLo)$/.test(t.dataset.rg)&&!G[t.dataset.rg])G[t.dataset.rg]=.1}
  if(t.dataset.rgb){G[t.dataset.rgb]=t.checked}
  if(t.dataset.ranim){R.anim[t.dataset.ranim]=cl(+t.value||.95,.1,5)}
  if(t.dataset.rcht){R.chT[t.dataset.rcht]=cl(+t.value||0,0,5)}
@@ -1163,8 +1312,37 @@ document.addEventListener('change',e=>{const t=e.target;if(!t.closest||!t.closes
  if(t.dataset.rlen){R.len=cl(+t.value||30,5,180)}
  if(t.dataset.rslv||t.dataset.rstlv){const skx=S.cmp?S.sk.tr:S.sk.now;if(t.dataset.rslv&&skx.ms[t.dataset.rslv])skx.ms[t.dataset.rslv].lv=cl(Math.round(+t.value||1),1,40);if(t.dataset.rstlv&&skx.sl[t.dataset.rstlv])skx.sl[t.dataset.rstlv].lv=cl(Math.round(+t.value||1),1,25);save();skillsEd();refreshTry();render();return}
  save();rotRender()});
-function setView(v){S.view=v==='rot'?'rot':'calc';document.body.dataset.view=S.view;for(const b of document.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===S.view);save();
- if(S.view==='rot')rotRender();else render();window.scrollTo({top:0})}
+const SHEETS={rot:['Rotation','rotCard'],stats:['Stats','tab-stats'],attr:['Attributes','tab-attr'],skills:['Skills','tab-skills'],gear:['Gear','tab-gear'],quick:['Sliders','tab-quick'],imp:['Load stats','imp']};
+function sheetInit(){const B=document.getElementById('sheetB');for(const k in SHEETS){const el=document.getElementById(SHEETS[k][1]);if(el){el.hidden=true;B.appendChild(el)}}document.getElementById('imp').classList.add('on');
+ const ch=document.querySelector('#closeImp');if(ch)ch.hidden=true;const sz=()=>{const r=document.documentElement.style;r.setProperty('--dockH',document.getElementById('dock').offsetHeight+'px');const v=document.getElementById('vfloat');r.setProperty('--vfH',v.offsetHeight+'px')};sz();addEventListener('resize',sz);window.VFSZ=sz;new ResizeObserver(sz).observe(document.getElementById('vfloat'))}
+function openSheet(k){if(!SHEETS[k])return;S.sheet=k;const sh=document.getElementById('sheet');sh.hidden=false;document.body.classList.add('shopen');document.getElementById('sheetT').textContent=SHEETS[k][0];
+ for(const x in SHEETS){const el=document.getElementById(SHEETS[x][1]);if(el)el.hidden=x!==k}
+ for(const b of document.querySelectorAll('#dock button'))b.setAttribute('aria-pressed',b.dataset.sheet===k);
+ document.getElementById('sheetWho').textContent=['stats','attr','skills','gear'].includes(k)&&S.cmp?'Editing '+(S.who==='now'?'Now':'Try')+' · switch at the top':'';
+ if(k==='rot')rotRender();if(k==='quick')quickEd();if(k==='gear')gearEd();if(k==='skills')skillsEd();if(k==='stats')statsEd();if(k==='attr')attrEd();
+ document.getElementById('sheetB').scrollTop=0;vfUpd();save()}
+function rtab(k){S.rtab=k;for(const b of document.querySelectorAll('[data-rtab]'))b.setAttribute('aria-selected',b.dataset.rtab===k);for(const p of document.querySelectorAll('[data-rpan]'))p.hidden=p.dataset.rpan!==k;save()}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-rtab]');if(!b)return;rtab(b.dataset.rtab);render()});
+function vfUpd(){const v=document.getElementById('vfloat');if(!v)return;const mode=S.sheet==='rot'&&!document.getElementById('sheet').hidden?'rot':S.view==='pve'?'pve':'pvp';
+ const rh=document.getElementById('resH'),ul=document.getElementById('verdict'),t=document.getElementById('vfT'),a=document.getElementById('vfAlt');
+ const pvp=mode==='pvp';rh.hidden=!pvp;ul.hidden=!pvp;t.hidden=pvp;a.hidden=pvp;
+ if(!pvp){const items=mode==='rot'?[...document.querySelectorAll('#rotBox .rres .rk, #rotBox .pvbig>div')]:[...document.querySelectorAll('#pveBox .pvbig>div')];
+  t.textContent=mode==='rot'?'Rotation · '+((rotSt().G.rmode==='pve')?'PvE (Ludra)':'PvP'):'Ludra';
+  a.innerHTML=items.map(d=>{const b=d.querySelector('b');if(!b)return '';const lab=(d.querySelector('span:not(.tag)')&&d.firstElementChild&&d.firstElementChild.tagName==='SPAN'?d.firstElementChild.textContent:d.childNodes[0].textContent).trim(),sub=d.querySelector('b~span');return `<span>${esc(lab)}<b>${esc(b.textContent)}</b>${sub&&mode==='pve'&&/parried/.test(sub.textContent)?'<i>'+esc(sub.textContent.split('·')[1]||'')+'</i>':''}</span>`}).join('')||'<span>Nothing to show yet</span>'}
+ if(window.VFSZ)VFSZ()}
+function fbarUpd(){{const f0=document.getElementById('fbar');if(f0)f0.hidden=true;vfUpd();return}const fb=document.getElementById('fbar');if(!fb)return;const hd=document.querySelector('header'),show=hd&&hd.getBoundingClientRect().bottom<0;
+ if(!show){fb.hidden=true;return}
+ if(S.view==='pve'){const it=[...document.querySelectorAll('#pveBox .pvbig>div')].map(d=>{const b=d.querySelector('b');const lab=d.childNodes[0]?d.childNodes[0].textContent.trim():'';return b?`<span>${esc(lab)}<b>${esc(b.textContent)}</b></span>`:''}).join('');fb.innerHTML=`<span class="ft">Ludra</span><div class="fk">${it}</div>`}
+ else{fb.hidden=true;return;const li=[...document.querySelectorAll('#verdict>li')].slice(0,3).map(l=>`<li>${l.innerHTML}</li>`).join('');fb.innerHTML=`<span class="ft">${esc(document.getElementById('resH').textContent)}</span><ul>${li}</ul>`}
+ fb.hidden=false}
+addEventListener('scroll',()=>fbarUpd(),{passive:true});
+function closeSheet(){S.sheet='';setTimeout(vfUpd);document.getElementById('sheet').hidden=true;document.body.classList.remove('shopen');for(const b of document.querySelectorAll('#dock button'))b.setAttribute('aria-pressed','false');render();if(S.view==='pve')pveRender();save()}
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-sheet],#sheetX,#sheetBig');if(!t)return;e.stopPropagation();
+ if(t.id==='sheetX')return closeSheet();if(t.id==='sheetBig'){document.getElementById('sheet').classList.toggle('big');return}
+ const k=t.dataset.sheet;if(S.sheet===k&&!document.getElementById('sheet').hidden)closeSheet();else openSheet(k)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.sheet&&!document.getElementById('sheet').hidden)closeSheet()});
+function setView(v){if(v==='rot'){openSheet('rot');v=S.view==='pve'?'pve':'calc'}S.view=v==='pve'?'pve':'calc';document.body.dataset.view=S.view;for(const b of document.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===S.view);save();
+ render();if(S.view==='pve')pveRender();if(window.VFSZ)VFSZ();window.scrollTo({top:0})}
 // stat page: quick dice for one skill spammed on its own
 function quickRange(sk,a,O,name,lv){const I=rotInfo(sk,a),i=I[name];if(!i)return null;const p=castParts(a,O,sk.cls,name,lv,i,i.charge?CH_ST:null);if(!p)return null;
  const xs=castSamples(p,600,3),R=rng(11),hp=O.hp||30000,n=[];for(let s=0;s<800;s++){let h=hp,c=0;while(h>0&&c<500){h-=castNet(p,R);c++}n.push(c)}n.sort((a,b)=>a-b);
@@ -1248,19 +1426,22 @@ const SKDMG={"Templar":{"Punishing Benediction":{"p":38,"f":[69,93,123,158,188,2
 // one cast of a skill: (Attack x skill % + flat - Defense) x boosts x crit x double x endurance x block x evasion x PvP scale
 // Chain skills: [parent, parent base damage, [[step, step base damage, needs]]]. Base damages from shugo.gg (level 1 tooltips),
 // chains from thegameswiki. A step's damage scales like its parent: same % of Attack and flat per level, times step base ÷ parent base.
+// r: step damage per chain cycle ÷ the first skill's, measured from 6 real 10-player parses (Abyssal Forge: Ludra, Dec 11–12 2026). Single-hit steps use damage per hit;
+// steps or parents that hit several times use damage totals per chain cycle. Discharge procs on ~50% of third presses (30% + 20% specialty), matching the parses.
+// where it's missing, base damage ÷ base damage is used.
 // needs: sp = parent specialty number (1-5); st = parent stigma level; ch = chance it comes out (chSp: [specialty, extra chance]); x2sp: specialty that makes it hit twice.
 const CHAINS={
- Templar:[['Vicious Strike',79,[['Decisive Strike',88],['Desperate Strike',100],['Threatening Blow',352,{sp:5}]]],['Pummel',279,[['Punishing Strike',103]]]],
- Gladiator:[['Keen Strike',51,[['Rupture Strike',55],['Wrathful Strike',63],['Reckless Strike',202,{sp:5}]]],['Rending Blow',140,[['Smashing Blow',152]]],['Crushing Wave',412,[['Frenzied Wave',490]]],
-  ['Overhead Slam',348,[['Upward Strike',182,{sp:3}]]],['Ankle Slice',588,[['Ankle Smash',383,{sp:2}]]],['Aerial Snare',479,[['Forced Fall',574,{sp:4}]]],['Fracturing Rush',974,[['Destructive Rush',1071,{st:10}]]]],
- Assassin:[['Quick Slice',122,[['Breaking Slice',195],['Swift Slice',292]]],['Savage Roar',68,[['Savage Back Kick',146],['Savage Smash',78]]],['Infiltrate',478,[['Dark Strike',622,{sp:4}]]],
+ Templar:[['Vicious Strike',79,[['Decisive Strike',88,{r:1.2}],['Desperate Strike',100,{r:1.45}],['Threatening Blow',352,{sp:5,r:2.18}]]],['Pummel',279,[['Punishing Strike',103,{r:1.23}]]]],
+ Gladiator:[['Keen Strike',51,[['Rupture Strike',55,{r:1.34}],['Wrathful Strike',63,{r:1.62}],['Reckless Strike',202,{sp:5}]]],['Rending Blow',140,[['Smashing Blow',152,{r:1.13}]]],['Crushing Wave',412,[['Frenzied Wave',490]]],
+  ['Overhead Slam',348,[['Upward Strike',182,{sp:3,r:1.07}]]],['Ankle Slice',588,[['Ankle Smash',383,{sp:2}]]],['Aerial Snare',479,[['Forced Fall',574,{sp:4}]]],['Fracturing Rush',974,[['Destructive Rush',1071,{st:10}]]]],
+ Assassin:[['Quick Slice',122,[['Breaking Slice',195,{r:0.99}],['Swift Slice',292,{r:1.05}]]],['Savage Roar',68,[['Savage Back Kick',146,{r:0.99}],['Savage Smash',78,{r:1.19}]]],['Infiltrate',478,[['Dark Strike',622,{sp:4}]]],
   ['Throw Shadowblade',778,[['Shadowblade Pursuit',856,{st:5}]]],['Aerial Bind',2511,[['Aerial Slaughter',5024,{st:10}]]]],
- Ranger:[['Snipe',47,[['Rapid Fire',150],['Spiral Arrow',54],['Tempest Arrow',83,{sp:5}]]],['Snare Shot',60,[['Shackling Arrow',79,{sp:4}]]],['Ensnaring Trap',1218,[['Guerilla Strike',1269,{st:5}]]]],
- Sorcerer:[['Flame Arrow',62,[['Burst',66],['Pyroclasm',73]]],['Ice Chain',79,[['Cold Wave',86]]],["Winter's Shackles",275,[["Winter's Illusion",357,{sp:4}]]]],
+ Ranger:[['Snipe',47,[['Rapid Fire',150,{r:1.01}],['Spiral Arrow',54,{r:1.43}],['Tempest Arrow',83,{sp:5,r:3.21}]]],['Snare Shot',60,[['Shackling Arrow',79,{sp:4}]]],['Ensnaring Trap',1218,[['Guerilla Strike',1269,{st:5}]]]],
+ Sorcerer:[['Flame Arrow',62,[['Burst',66,{r:1.16}],['Pyroclasm',73,{r:1.38}]]],['Ice Chain',79,[['Cold Wave',86]]],["Winter's Shackles",275,[["Winter's Illusion",357,{sp:4,r:1.62}]]]],
  Spiritmaster:[['Cold Shock',54,[['Vacuum Explosion',57],['Earth Tremor',63]]],['Combustion',63,[['Ashy Call',84,{sp:5}]]]],
- Cleric:[["Earth's Retribution",50,[['Thunder and Lightning',52],['Discharge',131,{ch:.3,chSp:[2,.2]}]]],['Judgment Thunder',81,[['Divine Punishment',85,{x2sp:5}]]]],
- Chanter:[['Onslaught',148,[['Resonance Crush',415],['Bolt Crush',104],['Storm Chain',199,{sp:5}]]],['Incandescent Blow',320,[['Bursting Blow',350]]],['Dark Crush',215,[['Piercing Strike',336,{sp:4}]]],['Tremor Crush',260,[['Surging Strike',338,{sp:4}]]]]};
-const CHSTEP={};for(const c in CHAINS){CHSTEP[c]={};for(const [par,pb,steps] of CHAINS[c]){const P=SKDMG[c]&&SKDMG[c][par];if(!P)continue;for(const [n,b] of steps){const r=b/pb;if(!SKDMG[c][n])SKDMG[c][n]={p:+(P.p*r).toFixed(2),f:P.f.map(x=>Math.round(x*r))};CHSTEP[c][n]=par}}}
+ Cleric:[["Earth's Retribution",50,[['Thunder and Lightning',52,{r:1.11}],['Discharge',131,{ch:.3,chSp:[2,.2],r:5.09}]]],['Judgment Thunder',81,[['Divine Punishment',85,{x2sp:5,r:0.525}]]]],
+ Chanter:[['Onslaught',148,[['Resonance Crush',415,{r:1.09}],['Bolt Crush',104,{r:1.41}],['Storm Chain',199,{sp:5,r:3.38}]]],['Incandescent Blow',320,[['Bursting Blow',350,{r:1.135}]]],['Dark Crush',215,[['Piercing Strike',336,{sp:4,r:1.51}]]],['Tremor Crush',260,[['Surging Strike',338,{sp:4,r:1.45}]]]]};
+const CHSTEP={};for(const c in CHAINS){CHSTEP[c]={};for(const [par,pb,steps] of CHAINS[c]){const P=SKDMG[c]&&SKDMG[c][par];if(!P)continue;for(const [n,b,nd] of steps){const r=nd&&nd.r?nd.r:b/pb;if(!SKDMG[c][n])SKDMG[c][n]={p:+(P.p*r).toFixed(2),f:P.f.map(x=>Math.round(x*r))};CHSTEP[c][n]=par}}}
 // the steps this build gets for a parent skill, each with its expected multiplier (chance, or ×2); sk null = opponent (all steps)
 function chainSteps(sk,cls,par){const ch=(CHAINS[cls]||[]).find(x=>x[0]===par);if(!ch||!SKDMG[cls][par])return [];const out=[];
  const spOn=i=>{if(!sk)return true;const c=sk.ms&&sk.ms[par];if(!c)return false;const lv=effLv(sk,par,c.lv);return c.sp.includes(i-1)&&lv>=SPEC_LV[i-1]},stOn=l=>{if(!sk)return true;const c=sk.sl&&sk.sl[par];return !!(c&&c.eq&&c.lv>=l)};
@@ -1268,18 +1449,19 @@ function chainSteps(sk,cls,par){const ch=(CHAINS[cls]||[]).find(x=>x[0]===par);i
  return out}
 const nrm=x=>x.toLowerCase().replace(/[^a-z]/g,'');const SKN={};for(const c in SKDMG){SKN[c]={};for(const n in SKDMG[c])SKN[c][nrm(n)]=SKDMG[c][n]}
 const skd=(cls,name)=>SKN[cls]&&SKN[cls][nrm(name)];
-function skillHit(a,d,cls,name,lv){const t=skd(cls,name);if(!t)return null;const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
+function skillHit(a,d,cls,name,lv,txs){const t=skd(cls,name);if(!t)return null;const SM=spMod(txs,'pvp');a=spStats(a,SM);const g=S.g,f=t.f[cl(Math.round(lv),1,t.f.length)-1],v=k=>+(a[k]||0),w=k=>+(d[k]||0);
  const h=hit(a,d),A=a.atk*(1+(a.wdb-d.wdt)/100)+a.pvpAtk,Bm=Math.max(.2,1+(a.db+a.pvpDb-d.dt-d.pvpDt)/100),critX=1.5+(a.cdb-d.cdt)/100,bs=cl((g.backPct??25)/100,0,1);
  const frontB=Math.max(0,(A+v('frontAtk'))*t.p/100+f-h.D-w('frontDef')*g.defF)*(1+(v('fadb')-w('fadt'))/100),backB=Math.max(0,(A+v('backAtk'))*t.p/100+f-h.D-w('backDef')*g.defF)*(1+(v('badb')-w('badt'))/100);
  const noCrit=(1-bs)*frontB+bs*backB,base=Math.max(0,noCrit+h.critP*(v('critAtk')*t.p/100-w('critDef')*g.defF));
  const perfF=1+cl(v('perfect')-w('perfRes'),0,100)/100*(g.perfX??10)/100,multiF=1+cl(v('multi')-w('multiRes'),0,100)/100*(g.multiX??33)/100;
- return {avg:base*Bm*(1+h.critP*(critX-1))*(1+h.dblP*(g.dblX-1))*(1-.5*h.endP)*(1-g.blockRed/100*h.blockP)*(1-h.evaP)*perfF*multiF*g.pvpScale/100,raw:base};}
+ const cP=SM&&SM.always?1:Math.min(1,h.critP+(SM?SM.critP:0));
+ return {avg:spMult(SM,cls,name)*base*Bm*(1+cP*(critX-1))*(1+h.dblP*(g.dblX-1))*(1-.5*h.endP)*(1-g.blockRed/100*h.blockP)*(1-h.evaP)*perfF*multiF*g.pvpScale/100,raw:base};}
 function skillRows(sk,a,d){const c=CLASSDATA[sk.cls];if(!SKDMG[sk.cls])return [];const L=[];
  for(const m of c.ms)if(skd(sk.cls,m[0]))L.push([m[0],effLv(sk,m[0],sk.ms[m[0]].lv)]);
  for(const x of c.sl)if(sk.sl[x[0]]&&sk.sl[x[0]].eq&&skd(sk.cls,x[0]))L.push([x[0],effLv(sk,x[0],sk.sl[x[0]].lv)]);
  for(const P of PASV[sk.cls]||[])if(P.proc&&skd(sk.cls,P.n))L.push([P.n,plv(sk,P.n)]);
  for(const [n,lv] of [...L])for(const st of chainSteps(sk,sk.cls,n))L.push([st.n,lv,st.m]);
- return L.map(([n,lv,m])=>({n,lv,m:m||1,v:skillHit(a,d,sk.cls,n,lv).avg*(m||1)}));}
+ return L.map(([n,lv,m])=>({n,lv,m:m||1,v:skillHit(a,d,sk.cls,n,lv,m?null:specTexts(sk,n)).avg*(m||1)}));}
 function oppRows(a,d){const cls=S.oppCls;if(!SKDMG[cls])return [];return Object.keys(SKDMG[cls]).map(n=>({n,lv:20,v:skillHit(a,d,cls,n,20).avg}));}
 const PER=1000,PK=PER/100,PU='/1k'; // results are shown out of every 1,000
 const stop=(a,d,ks)=>{const w=hit(a,zero(d,ks)).exp;return w>0?PER*(1-hit(a,d).exp/w):0};
@@ -1424,10 +1606,19 @@ function fbResolve(b,sk){if(!stigReq(sk,b)||!fbNeed(sk,b.need))return null;let e
  for(const d of b.durAdd||[])if(fbNeed(sk,d.need))dur+=d.s;return {...b,e,pen,dur,t,w:dur?b.w.replace(/\d+(?:\.\d+)?s\b/,r1(dur).replace(/\.0$/,'')+'s'):b.w}}
 function applyFB(x,O,cls,src='fb'){const on=(S[src]||{})[cls]||{},sk=src==='fb'?(S.cmp?S.sk.tr:S.sk.now):null,L=(FBUFF[cls]||[]).map(b=>fbResolve(b,sk)).filter(Boolean);if(!L.some(b=>on[b.k]))return x;const y={...x};
  for(const b of L)if(on[b.k]){for(const [k,v,m] of b.e||[])y[k]=m==='mul'?(y[k]||0)*(1+v/100):m==='fromDef'?(y[k]||0)+(x.def||0)*v/100:(y[k]||0)+v;if(b.pen)y.pen=(y.pen||0)+O.def*b.pen/100}return y}
+function pvpEval(){let O=S.opp;const TS=tryStats();let T=S.cmp?TS.t:S.now;const sk=S.cmp?S.sk.tr:S.sk.now;T=applyFB(T,O,sk.cls);const N=S.cmp?S.now:T;O=applyFB(S.opp,N,S.oppCls,'ofb');
+ return {my:skillRows(sk,T,O).reduce((a,r)=>a+r.v,0),th:oppRows(O,T).reduce((a,r)=>a+r.v,0)}}
+function fbDelta(src,cls,k,base){const st=S[src]=S[src]||{},o=st[cls]=st[cls]||{},was=!!o[k];if(was)delete o[k];else o[k]=1;let alt;try{alt=pvpEval()}finally{if(was)o[k]=1;else delete o[k]}
+ const on=was?base:alt,off=was?alt:base;return {my:off.my?on.my/off.my-1:0,th:off.th?on.th/off.th-1:0,was}}
+function fbDeltaHtml(d){if(!d)return '';const f=(v,goodUp,lab)=>Math.abs(v)<.0005?'':`<span class="${(v>0)===goodUp?'gd':'bd'}">${lab} ${v>0?'+':'−'}${Math.abs(v*100).toFixed(1)}%</span>`,a=[f(d.my,true,'your dmg'),f(d.th,false,'dmg taken')].filter(Boolean);
+ return `<span class="fbd">${a.length?(d.was?'':'if on: ')+a.join(' · '):'no damage change'}</span>`}
+function fbChip(attr,k,on,n,t,w,extra){const p=String(w||'').split(' · '),last=p[p.length-1]||'',dur=/^(\d+(\.\d+)?s|passive|toggle)$/i.test(last)?p.pop():'',ex=p.join(' · ');
+ return `<button ${attr}="${k}" aria-pressed="${!!on}" title="${esc(n+': '+t+(w?' · '+w:''))}"><b>${esc(n)}</b>${dur?`<em>${esc(dur)}</em>`:'<span></span>'}<small>${esc(t)}${ex?' · '+esc(ex):''}</small>${extra||''}</button>`}
 function fbBox(){const sk=S.cmp?S.sk.tr:S.sk.now,cls=sk.cls,L=(FBUFF[cls]||[]).map(b=>fbResolve(b,sk)).filter(Boolean),on=(S.fb||{})[cls]||{};
- document.getElementById('fbBox').innerHTML=L.length?`<div class="cc"><div class="cct"><b>Skill buffs up</b><span class="mute">${S.cmp?'tap to add to Try':'tap to switch on'}</span></div><div class="fbs">${L.map(b=>`<button data-fb="${b.k}" aria-pressed="${!!on[b.k]}" title="${esc(b.t)}"><b>${esc(b.n)}</b><small>${esc(b.t)} · ${esc(b.w)}</small></button>`).join('')}</div></div>`:'';
- const oc=S.oppCls,OL=(FBUFF[oc]||[]).map(b=>fbResolve(b,null)),oon=(S.ofb||{})[oc]||{};
- document.getElementById('fbBox').innerHTML+=OL.length?`<div class="cc"><div class="cct"><b>${esc(oc)} buffs up</b><span class="mute">their skills, tap to switch on</span></div><div class="fbs opp">${OL.map(b=>{const fl=x=>x.replace(/\btheir\b/g,'your').replace(/\bTheir\b/g,'Your').replace(/\bthey are\b/g,'you are').replace(/\bthey\b/g,'you').replace(/\bthem\b/g,'you'),n=b.n.replace(/ on them$/,' on you'),t=fl(b.t),w=fl(b.w);return `<button data-ofb="${b.k}" aria-pressed="${!!oon[b.k]}" title="${esc(t)}"><b>${esc(n)}</b><small>${esc(t)} · ${esc(w)}</small></button>`}).join('')}</div></div>`:'';}
+ document.getElementById('fbBox').innerHTML=L.length?`<div class="cc"><div class="cct"><b>Skill buffs up</b><span class="mute">${S.cmp?'tap to add to Try':'tap to switch on'}</span></div><div class="fbs">${(()=>{const base=pvpEval();return L.map(b=>fbChip('data-fb',b.k,on[b.k],b.n,b.t,b.w,fbDeltaHtml(fbDelta('fb',cls,b.k,base)))).join('')})()}</div></div>`:'';ofbBox()}
+function ofbBox(){const box=document.getElementById('ofbBox');if(!box)return;
+ const oc=S.oppCls,OL=(FBUFF[oc]||[]).map(b=>fbResolve(b,null)),oon=(S.ofb||{})[oc]||{},base=OL.length?pvpEval():null;
+ box.innerHTML=OL.length?`<div class="cc"><div class="cct"><b>${esc(oc)} buffs up</b><span class="mute">their skills on them or you, tap to switch on</span></div><div class="fbs opp">${OL.map(b=>{const fl=x=>x.replace(/\btheir\b/g,'your').replace(/\bTheir\b/g,'Your').replace(/\bthey are\b/g,'you are').replace(/\bthey\b/g,'you').replace(/\bthem\b/g,'you'),n=b.n.replace(/ on them$/,' on you'),t=fl(b.t),w=fl(b.w);return fbChip('data-ofb',b.k,oon[b.k],n,t,w,fbDeltaHtml(fbDelta('ofb',oc,b.k,base)))}).join('')}</div></div>`:'';}
 // stat vs counter curves: [title, what the line shows, x label, gap(attacker,defender), [lines: [label, f(gap)]], x range, y unit]
 const CTR=()=>{const g=S.g;return [
  ['Block vs Accuracy','chance to block, per roll and with a shield (2 rolls)','Block + PvP Block − Accuracy − PvP Accuracy − Block Pen',(a,d)=>d.block+d.pvpBlock-a.acc-a.pvpAcc-a.blockPen,[['one roll',x=>cl(g.blockBase+x/g.blockDiv,0,g.blockCap)],['shield, 2 rolls',x=>{const r=cl(g.blockBase+x/g.blockDiv,0,g.blockCap)/100;return 100*(1-(1-r)**2)}]],[-600,1200],'%',1],
@@ -1504,6 +1695,122 @@ function oppSeq(O,len=30){const cls=S.oppCls,C=CLASSDATA[cls];if(!C||!SKDMG[cls]
   if(st.length&&cdOf[pick]===0){const seq=[{n:pick,m:1},...st],k=(stage[pick]||0)%seq.length;stage[pick]=k+1;add(seq[k].n,seq[k].m,k?pick:null);t+=an;continue}
   add(pick,1);ready[pick]=t+cdOf[pick];t+=an;for(const x of st){if(t>=len)break;add(x.n,x.m,pick);t+=an}}
  return Object.keys(cnt).sort((a,b)=>order.indexOf(par[a]||a)-order.indexOf(par[b]||b)||(par[a]?1:0)-(par[b]?1:0)).map(n=>({n,c:+cnt[n].toFixed(2),cd:par[n]?null:cdOf[n],par:par[n]}))}
+// ---------- Ludra (PvE) ----------
+let LASTNT=null;
+const PVE0={boss:{def:10000,tol:0,critRes:0,cdr:0,dblRes:30,cap:50,block:1200,keep:50},ex:{now:{pveAtk:0,pveAcc:0,bossAtk:0,pveDb:0,bossDb:0,psd:0},tr:{pveAtk:0,pveAcc:0,bossAtk:0,pveDb:0,bossDb:0,psd:0}},shard:'sup',scroll:0,food:100,battle:false,courage:0,party:0,front:20,back:80,len:60,pb:{}};
+const pveSt=()=>{S.pve=S.pve||JSON.parse(JSON.stringify(PVE0));for(const k in PVE0)if(S.pve[k]===undefined)S.pve[k]=JSON.parse(JSON.stringify(PVE0[k]));for(const k in PVE0.boss)if(S.pve.boss[k]===undefined)S.pve.boss[k]=PVE0.boss[k];for(const w of ['now','tr'])if(S.pve.ex[w].pveAcc===undefined)S.pve.ex[w].pveAcc=0;if(S.pve.front===undefined)S.pve.front=Math.max(0,100-S.pve.back);if(S.pve.foodK===undefined){S.pve.foodK=S.pve.food>=100?'wsp':S.pve.food>=50?'cp':'none'}if(S.pve.stagger===undefined)S.pve.stagger=15;if(!S.pve.bv2){S.pve.bv2=1;S.pve.boss.block=1000;S.pve.mode='normal'}return S.pve};
+const PHYS={Gladiator:1,Templar:1,Assassin:1,Ranger:1,Chanter:1};
+// party buffs (your party only) and debuffs on the boss (the whole force). Values: wikily.gg party-buff and debuff tables (Dec 2026), at max skill level.
+// k, name, class, group, [[stat,value]], specialty [label,[[stat,value]]], default uptime % (null = always on while toggled), exclusive group, value note
+// k, name, class, group, base effects (first one scales with level), checkbox specialty, (unused), exclusive group, note, extra:
+//  lv:[value at Lv1, value at max, max level, default level], lvSp:[[level, effects, label]] (stigma bonuses that switch on by level), dur/cd seconds, proc 0–1, stag: boss only gets it while Staggered
+// Values: wikily.gg skill/buff/debuff tables (Dec 2026). Uptime = duration ÷ cooldown × how often it lands; type your own to override.
+const PBUFF=[
+ ['um','Undefeated Mantra','Chanter','party',[['pveDb',22.5]],null,null,'aura','toggle, always up',{lv:[10.5,22.5,25,15],lvSp:[[5,[['crit',100]],'+100 Crit'],[10,[['acc',100]],'+100 Accuracy'],[15,[['cdb',5]],'+5% Crit Dmg'],[20,[['dbl',5]],'+5% Double']],always:1}],
+ ['lop','Light of Protection','Cleric','party',[['pveDb',22.5]],null,null,'aura','toggle, always up',{lv:[10.5,22.5,25,15],lvSp:[[10,[['acc',100]],'+100 Accuracy'],[20,[['perfect',10]],'+10% Perfect']],always:1}],
+ ['pots','Power of the Storm','Chanter','party',[['cs',20],['cdr',10]],null,null,'storm','party only, not the Chanter',{lv:null,dlv:[10,22.5,25],lvSp:[[5,[['acc',200]],'+200 Accuracy'],[10,[['crit',200]],'+200 Crit'],[15,[['atkPct',10]],'+10% Attack']],cd:120,proc:1,stigma:15}],
+ ['eb','Earth\'s Blessing','Cleric','party',[['dbl',5]],['+5% Attack (Earth Punishment specialty)',[['atkPct',5]]],null,'storm','from Earth Punishment, party only',{dur:10,cd:30,proc:1}],
+ ['fury','Fury','Templar','party',[['pveDb',25]],['Noble Armor ×1.5',[['pveDb','x1.5']]],null,'block','passive, after the Templar blocks',{lv:[5.5,25,40,20],dur:20,cd:0,proc:.9}],
+ ['ecs','Experienced Counterstrike','Gladiator','party',[['pveDb',21]],null,null,'block','passive, after the Gladiator blocks',{lv:[5.4,21,40,20],dur:20,cd:0,proc:.7}],
+ ['fac','Frenzied Accord','Assassin','party',[['acc',100]],null,null,'','party within 40 m',{dur:30,cd:120,proc:1}],
+ ['bt','Blade Toss','Gladiator','force',[['bDef',30]],null,null,'','stigma',{dur:10,cd:20,proc:1}],
+ ['deb','Debilitate','Templar','force',[['bDef',25]],['+3s (specialty)',[['durAdd',3]]],null,'','Debilitating Smash: needs a block, or Shield Smite\'s 50% specialty',{dur:5,cd:10,proc:.6}],
+ ['exb','Executing Blade','Templar','force',[['bDef',30]],null,null,'','stigma',{dur:5,cd:45,proc:1}],
+ ['dbk','Defense Break','Assassin','force',[['bDef',50]],null,null,'','passive; on a boss only while it is Staggered',{lv:[12,90,40,20],dur:10,cd:20,proc:1,stag:1}],
+ ['sfg','Savage Fang','Assassin','force',[['bDef',20]],null,null,'','stigma Lv15 bonus',{dur:5,cd:60,proc:1}],
+ ['frb','Fracturing Blow','Chanter','force',[['bDef',30]],null,null,'','stigma',{dur:5,cd:45,proc:1}],
+ ['dmk','Debilitating Mark','Cleric','force',[['bDef',15]],null,null,'','defense version',{dur:10,cd:10,proc:1}],
+ ['cot','Chain of Torment','Cleric','force',[['bTol',5]],['Specialized (−15%, 13s)',[['bTol',10],['durAdd',3]]],null,'','',{dur:10,cd:20,proc:1}],
+ ['epr','Earth\'s Promise','Chanter','force',[['bTol',21]],null,null,'','passive',{lv:[5.4,21,40,20],dur:5,cd:10,proc:1}],
+ ['shr','Shrink','Templar','force',[['bTol',10]],['Lv20 bonus (+5s)',[['durAdd',5]]],null,'','Taunt specialty',{dur:15,cd:30,proc:1}],
+ ['vod','Voice of Doom','Cleric','force',[['bCritRes',200]],null,null,'','specialized',{dur:20,cd:60,proc:1}]];
+const pbLv=(b,st)=>{const x=b[9]||{};return x.lv?cl(Math.round(st.lv??x.lv[3]),1,x.lv[2]):x.stigma?cl(Math.round(st.lv??x.stigma),1,25):null};
+function pbEff(b,st){const x=b[9]||{},lv=pbLv(b,st);let base=b[4].map(([k,v],i)=>[k,i===0&&x.lv?x.lv[0]+(x.lv[1]-x.lv[0])*(lv-1)/(x.lv[2]-1):v]);let dur=x.dlv?x.dlv[0]+(x.dlv[1]-x.dlv[0])*(lv-1)/(x.dlv[2]-1):x.dur;
+ const add=[];for(const [L,e] of x.lvSp||[])if(lv>=L)add.push(...e);if(st.sp&&b[5])for(const [k,v] of b[5][1]){if(k==='durAdd')dur+=v;else if(v==='x1.5')base=base.map(([kk,vv])=>[kk,kk===k?vv*1.5:vv]);else add.push([k,v])}
+ const auto=x.always?1:x.stag?cl((+pveSt().stagger||15)/100,0,1):x.cd?Math.min(1,dur/x.cd)*(x.proc??1):(x.proc??1);
+ return {eff:[...base,...add],lv,dur,auto,up:st.up!=null?cl(st.up/100,0,1):auto}}
+const PBUNIT={crit:' Crit',cdb:'% Crit Dmg',atkPct:'% Attack',perfect:'% Perfect',acc:' Accuracy',pveDb:'% PvE Dmg Boost',cs:'% Combat Speed',cdr:'% cooldowns',dbl:'% Double',bDef:'% Defense',bTol:'% Dmg Tolerance',bCritRes:'Crit Resist'};
+let PVX={};
+function pveParty(flip){const P=pveSt(),pb=P.pb=P.pb||{},A=arcSt(),F=FOODS[P.foodK]||FOODS.none,x={atkFlat:(A.vig>=4?150:A.vig>=2?60:0)+(A.po>=4?60:0)+(F.atk||0),wdbAdd:A.ps>=4?5:0,pveDb:(A.po>=4?10:0),crit:F.crit||0,acc:F.acc||0,cdb:0,dbl:0,atkPct:0,perfect:0,cs:0,cdr:0,bDef:0,bTol:0,bCritRes:0},grp={},notes=[];
+ for(const b of PBUFF){const s0=pb[b[0]]||{},st=b[0]===flip?{...s0,on:!s0.on}:s0;if(!st.on)continue;const E=pbEff(b,st),sc=E.eff.map(([k,v])=>[k,v*E.up]);
+  if(b[7]){const g=grp[b[7]];const val=sc.reduce((a,[k,v])=>a+(k==='pveDb'?v:k==='cs'?v/2:k==='dbl'?v:0),0);if(g){notes.push(`${b[1]} doesn't stack with ${g.n}`);if(val<=g.val)continue;for(const [k,v] of g.sc)x[k]-=v}grp[b[7]]={n:b[1],val,sc}}
+  for(const [k,v] of sc)x[k]=(x[k]||0)+v}
+ x.bDef=Math.min(100,x.bDef);x.cs+=+P.courage||0;x.notes=notes;return x}
+// one dish counts; Global level-45 values (raidrelay.com Ludra guide); 'plus Attack' amounts that aren't listed count as 0
+const FOODS={none:{n:'None'},cp:{n:'Conide Pasta (common): +50 Crit',crit:50},wsp:{n:'White/Dark Dragon\'s Seafood Pasta: +100 Crit',crit:100},tsp:{n:'True/Star Dragon\'s Pasta or Steamed Meat: +130 Crit',crit:130},esp:{n:'Wise/Ebony Dragon\'s Pasta or Steamed Meat: +140 Crit',crit:140},
+ gc:{n:'Grilled Cypri/Pujery: +50 Accuracy',acc:50},agc:{n:'Artisan\'s Grilled Cypri/Pujery or desserts: +100 Accuracy, +25 Attack',acc:100,atk:25},bw:{n:'White/Dark Dragon\'s Roasted Meat or Beef Wellington: +100 Accuracy, +16 Attack',acc:100,atk:16},
+ trm:{n:'True/Star Dragon\'s Roasted Meat: +280 Accuracy',acc:280},erm:{n:'Wise/Ebony Dragon\'s Roasted Meat: +290 Accuracy',acc:290}};
+function pbRows(g,P,PBD){return PBUFF.filter(b=>b[3]===g).map(b=>{const st=P.pb[b[0]]||{},E=pbEff(b,st),x=b[9]||{},m=E.eff[0],d=PBD[b[0]]||0;
+ const val=E.eff.map(([k,v])=>`${k==='bDef'||k==='bTol'?'−':'+'}${r1(v).replace(/\.0$/,'')}${PBUNIT[k]||' '+k}`).join(', ');
+ const why=x.always?'always up':x.stag?`while Staggered (${+P.stagger||15}% of the fight)`:x.cd?`${r1(E.dur).replace(/\.0$/,'')}s every ${x.cd}s${(x.proc??1)<1?` × ${Math.round(x.proc*100)}% chance`:''}`:`${Math.round((x.proc??1)*100)}% of the time`;
+ const dTxt=Math.abs(d)<.0005?`<span class="pbd mute">${b[7]&&PBUFF.some(o=>o!==b&&o[7]===b[7]&&(P.pb[o[0]]||{}).on)?'no change: doesn\'t stack':'no change'}</span>`:`<span class="pbd ${d>0?'gd':'bd'}">${st.on?'':'if on '}${d>0?'+':'−'}${Math.abs(d*100).toFixed(1)}% dmg</span>`;
+ return `<div class="pbr ${st.on?'on':''}"><label class="pbn"><input type="checkbox" data-pb="${b[0]}" data-pf="on" ${st.on?'checked':''}><span><b>${esc(b[1])}</b> <span class="mute">${b[2]}</span> ${dTxt}<small>${esc(val)}${b[8]?' · '+esc(b[8]):''}</small></span></label>
+  <span class="pbv">${E.lv!=null?`<small>Lv</small><input type="text" inputmode="numeric" data-pb="${b[0]}" data-pf="lv" value="${E.lv}" aria-label="${esc(b[1])} level">`:'<span></span>'}</span>
+  <span class="pbu"><input type="text" inputmode="decimal" data-pb="${b[0]}" data-pf="up" value="${Math.round(E.up*100)}" aria-label="${esc(b[1])} uptime"><small>% up${st.up!=null?` <button class="lnk" data-pbauto="${b[0]}" title="Back to the estimate">↺ auto ${Math.round(E.auto*100)}%</button>`:` · ${esc(why)}`}</small></span>
+  ${b[5]?`<label class="pbs"><input type="checkbox" data-pb="${b[0]}" data-pf="sp" ${st.sp?'checked':''}> <small>${esc(b[5][0])}</small></label>`:'<span></span>'}</div>`}).join('')}
+document.addEventListener('click',e=>{if(e.target.id!=='calGo')return;const a=+document.getElementById('calAcc').value,p=+document.getElementById('calPar').value;if(!a)return;const P=pveSt();P.boss.block=Math.round(a+cl(p,0,50)*10);save();pveRender();if(S.sheet==='rot')rotRender()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-pbauto]');if(!b)return;e.preventDefault();const P=pveSt(),o=P.pb[b.dataset.pbauto]||{};delete o.up;save();pveRender();if(S.sheet==='rot')rotRender()});
+const SHARDS={none:[0,0,'None'],basic:[5,10,'Power Shard (+5%, +10)'],sup:[10,20,'Superior Power Shard (+10%, +20)']};
+// expected damage of one hit on the boss. alwaysCrit: skills whose specialty makes them crit.
+function pveHit(a,cls,n,lv,ex,alwaysCrit,txs){const t=skd(cls,n);if(!t)return null;const SM=spMod(txs,'pve');a=spStats(a,SM);if(SM&&SM.always)alwaysCrit=true;const P=pveSt(),B=P.boss,sh=SHARDS[P.shard]||SHARDS.none,v=k=>+(a[k]||0);
+ const X=PVX,f=t.f[cl(Math.round(lv),1,t.f.length)-1],A=v('atk')*(1+(X.atkPct||0)/100)*(1+(v('wdb')+(X.wdbAdd||0))/100)*(1+sh[0]/100)+sh[1]+(+ex.psd||0)+(+ex.pveAtk||0)+(+ex.bossAtk||0)+(X.atkFlat||0);
+ const D=Math.max(0,B.def*(1-(X.bDef||0)/100)-v('pen'))*.1,fr0=cl((+P.front||0)/100,0,1),bk0=cl((+P.back||0)/100,0,1),sc=fr0+bk0>1?1/(fr0+bk0):1,fs=fr0*sc,bs=bk0*sc,ss=Math.max(0,1-fs-bs);
+ const pc=PHYS[cls]?cl((+B.block||0)-v('acc')-(+ex.pveAcc||0)-(X.acc||0)-v('blockPen'),0,500)/1000:0,pf=1-pc*(1-cl(+B.keep,0,100)/100);
+ const front=Math.max(0,(A+v('frontAtk'))*t.p/100+f-D)*(1+v('fadb')/100),back=Math.max(0,(A+v('backAtk'))*t.p/100+f-D)*(1+v('badb')/100),side=Math.max(0,A*t.p/100+f-D),base=fs*front*pf+bs*back+ss*side;
+ const Bm=Math.max(.2,1+(v('db')+(+ex.pveDb||0)+(+ex.bossDb||0)+(P.battle?10:0)+(X.pveDb||0)-B.tol+(X.bTol||0))/100);
+ const cx=v('crit')+(+P.scroll||0)+(X.crit||0)-Math.max(0,B.critRes-(X.bCritRes||0)),critP=alwaysCrit?1:Math.min(1,Math.min(B.cap/100,1.0461/(1+Math.exp(-.006*(cx-1024.52))))+(SM?SM.critP:0));
+ const critX=1.5+(v('cdb')+(X.cdb||0)-B.cdr)/100,dblP=cl(v('dbl')+(X.dbl||0)-B.dblRes,0,100)/100,perfF=1+cl(v('perfect')+(X.perfect||0),0,100)/100*(S.g.perfX??10)/100,multiF=1+cl(v('multi'),0,100)/100*(S.g.multiX??33)/100;
+ return {avg:spMult(SM,cls,n)*base*Bm*(1+critP*(critX-1))*(1+dblP)*perfF*multiF*(1+P.party/100),critP,D,base,Bm,pc,fs}}
+function pveCalc(){if(!LASTNT)return null;
+ const P=pveSt(),{N,T}=LASTNT,B=P.boss,cmp=S.cmp,skT=cmp?S.sk.tr:S.sk.now,skN=S.sk.now,cls=skT.cls,f=x=>Math.round(x).toLocaleString();
+ const num=(path,val,step,min,max,lab,unit)=>`<label>${lab}<span><input type="text" inputmode="decimal" data-pv="${path}" value="${val}" step="${step}" min="${min}" max="${max}">${unit?' '+unit:''}</span></label>`;
+ // rotation casts (same bar as the Rotation tab), over the fight length
+ let MPI0=[0,0];const simFor=X=>{PVX=X;let rows=[],dN=0,dT=0,dur=0;try{const D0=rotData();rotInit(D0);const rawT=S.cmp?tryStats().t:S.now,D=X.cs||X.cdr?{...D0,G:{...D0.G,cs:(+D0.G.cs||0)+X.cs},I:X.cdr?rotInfo(D0.sk,{...rawT,cdr:(rawT.cdr||0)+X.cdr}):D0.I}:D0,{R,I}=D,LA=lightOf(cls),simple=R.mode==='simple',len=simple?P.len:1e9,one=rotSim(D,{mode:simple?'simple':'detail',horizon:len,loops:simple?1:Math.max(1,Math.ceil(P.len/30)),boss:true});
+  dur=simple?P.len:Math.max(1,one.end);MPI0=[one.mpLow||0,one.refills||0];const IN=cmp&&skN.cls===cls?rotInfo(skN,{...D.rawN,cdr:(D.rawN.cdr||0)+X.cdr}):I,cnt={};
+  for(const c of one.casts){if(!c.ok||(simple&&c.start>=P.len))continue;const par=c.par||c.n,k=c.n;const e=cnt[k]=cnt[k]||{n:k,par,c:0,m:1};e.c+=c.step?1:1}
+  for(const k in cnt){const e=cnt[k],iT=I[e.par],iN=IN[e.par]||iT;if(!iT)continue;const st=chainSteps(skT,cls,e.par).find(x=>x.n===k),m=st?st.m:1;
+   const hT=pveHit(T,cls,k,iT.lv,P.ex[cmp?'tr':'now'],!!iT.crit&&k===e.par,k===e.par?iT.tx:null),hN=pveHit(N,cls,k,iN.lv,P.ex.now,!!iN.crit&&k===e.par,k===e.par?iN.tx:null);if(!hT)continue;
+   rows.push({n:k,m,tx:k===e.par?iT.tx:null,ac:!!iT.crit&&k===e.par,par:e.par!==k?e.par:null,c:e.c,lv:iT.lv,hT:hT.avg*m,hN:(hN?hN.avg:hT.avg)*m,crit:hT.critP});dT+=hT.avg*m*e.c;dN+=(hN?hN.avg:hT.avg)*m*e.c}
+  rows.sort((a,b)=>b.hT*b.c-a.hT*a.c)}catch(e){rows=[];console.warn(e)}
+  return {rows,dN,dT,dur}};
+ const X=pveParty(),R0=simFor(X),MPS=[...MPI0],GM=rotSt().G;let {rows,dN,dT,dur}=R0;const exT=P.ex[cmp?'tr':'now'];
+ const fast=X2=>{PVX=X2;let t=0;for(const r of R0.rows){const h=pveHit(T,cls,r.n,r.lv,exT,r.ac,r.tx);if(h)t+=h.avg*r.m*r.c}return t},f0=fast(X),PBD={};
+ for(const b of PBUFF){const X2=pveParty(b[0]),on=!!(P.pb[b[0]]||{}).on;let alt;if(X2.cs!==X.cs||X2.cdr!==X.cdr){const r2=simFor(X2);alt=r2.dT/(r2.dur||1)*(R0.dur||1)}else alt=fast(X2)/(f0||1)*R0.dT;
+  PBD[b[0]]=on?(alt?R0.dT/alt-1:0):(R0.dT?alt/R0.dT-1:0)}
+ PVX=X;
+ const ex=w=>`<div class="pvex"><span></span><b>Now</b><b>${cmp?'Try':''}</b>${[['pveAtk','PvE Attack'],['pveAcc','PvE Accuracy'],['bossAtk','Boss Attack'],['pveDb','PvE Damage Boost %'],['bossDb','Boss Damage Boost %'],['psd','Power Shard Damage Bonus']].map(([k,l])=>`<span>${l}</span><input type="text" inputmode="decimal" data-pv="ex.now.${k}" value="${P.ex.now[k]}" step="1">${cmp?`<input type="text" inputmode="decimal" data-pv="ex.tr.${k}" value="${P.ex.tr[k]}" step="1">`:'<span></span>'}`).join('')}</div>`;
+ const hN0=pveHit(N,cls,rows[0]?rows[0].n:'',rows[0]?rows[0].lv:1,P.ex.now,false);
+ const PARRY=hN0?rows.reduce((a,r)=>a+r.c,0)*hN0.fs*hN0.pc:0;
+ return {big:`  <div class="pvbig"><div>Damage over ${f(dur)}s${cmp?' (Now → Try)':''}<b>${cmp?f(dN)+' → ':''}${f(dT)}</b>${cmp&&dN?`<span class="mute">${(dT/dN*100-100>=0?'+':'')}${(dT/dN*100-100).toFixed(1)}%</span>`:''}</div>
+   <div>DPS<b>${cmp?f(dN/dur)+' → ':''}${f(dT/dur)}</b></div>
+   <div>Flat taken off each hit<b>${hN0?f(hN0.D):'—'}</b><span class="mute">(Defense${X.bDef?' after −'+r1(X.bDef)+'% debuffs':''} − Penetration) ÷ 10</span></div>
+   <div>Crit chance<b>${hN0?Math.round(hN0.critP*100)+'%':'—'}</b><span class="mute">with food and party buffs</span></div>
+   <div>Lowest MP<b style="color:${MPS[0]<200?'var(--bad)':'inherit'}">${f(MPS[0])}</b><span class="mute">of ${f(+(GM.mpMax??3800))}${MPS[1]?` · ${MPS[1]}× left click to refill`:MPS[0]<200?' · runs dry: skills skipped':''}</span></div>
+   <div>Parried by Ludra<b>${hN0&&PHYS[cls]?Math.round(hN0.pc*100)+'%':'0%'}</b><span class="mute">${hN0&&PHYS[cls]?`of front hits · about ${f(PARRY)} parried in ${f(dur)}s`:'magic: never parried'}</span></div></div>`,sett:`
+  <div class="pvg">
+  <div class="card"><h3 style="margin-top:0">Ludra</h3>${num('boss.def',B.def,100,0,50000,'Defense')}${num('boss.tol',B.tol,1,-100,100,'Damage Tolerance','%')}${num('boss.critRes',B.critRes,10,0,5000,'Crit Hit Resist')}${num('boss.cdr',B.cdr,1,0,100,'Crit damage resist','%')}${num('boss.dblRes',B.dblRes,1,0,100,'Double Chance resist','%')}${num('boss.cap',B.cap,1,1,100,'Crit chance cap','%')}<label>Difficulty<select data-pv="mode"><option value="normal" ${P.mode!=='hard'?'selected':''}>Normal</option><option value="hard" ${P.mode==='hard'?'selected':''}>Hard</option></select></label>${num('boss.block',B.block,10,0,5000,'Block (parry)')}<div class="cal"><small>From your parse: Accuracy (with food and buffs)</small> <input type="text" inputmode="numeric" id="calAcc" placeholder="800"> <small>parried</small> <input type="text" inputmode="decimal" id="calPar" placeholder="7"><small>%</small> <button id="calGo">Set Block</button></div>${num('stagger',P.stagger??15,5,0,100,'Ludra is Staggered','% of the fight')}${num('boss.keep',B.keep,5,0,100,'A parried hit still does','%')}
+   <p class="mute sm">Defense 10,000 and 30% Double resist are from community testing; tolerance and crit resist aren't measured yet, so they start at 0. Block: Global guides ask for 1,000+ Accuracy with food and buffs on Normal and 1,400+ on Hard, so those are the defaults; use your own parse to set it exactly. Parry: each 10 Block over your Accuracy + PvE Accuracy − Block Penetration is 1% parry on front hits, up to 50%. Magic classes (Sorcerer, Spiritmaster, Cleric) aren't parried.</p></div>
+  <div class="card"><h3 style="margin-top:0">Your PvE stats</h3>${ex()}<p class="mute sm">From the PvE page of your character sheet. Attack, Crit, boosts, Penetration and the rest come from your Now${cmp?' and Try':''} stats.</p></div>
+  <div class="card"><h3 style="margin-top:0">Consumables</h3>
+   <label>Power Shard<select data-pv="shard">${Object.entries(SHARDS).map(([k,v])=>`<option value="${k}" ${P.shard===k?'selected':''}>${v[2]}</option>`).join('')}</select></label>
+   <label>Courage Scroll (Combat Speed)<select data-pv="courage"><option value="0" ${P.courage==0?'selected':''}>None</option><option value="10" ${P.courage==10?'selected':''}>Courage, white (+10%)</option><option value="15" ${P.courage==15?'selected':''}>Superior Courage, blue (+15%)</option></select></label>
+   <label class="chk"><input type="checkbox" data-pv="battle" ${P.battle?'checked':''}> Battle Enhance Scroll (+10% Damage Boost)</label>
+   <label>Food (one dish)<select data-pv="foodK">${Object.entries(FOODS).map(([k,v])=>`<option value="${k}" ${(P.foodK||'none')===k?'selected':''}>${esc(v.n)}</option>`).join('')}</select></label>
+   ${num('front',P.front,5,0,100,'Hits from the front','%')}${num('back',P.back,5,0,100,'Hits from behind','%')}<p class="mute sm" style="margin:0">Side hits: ${Math.max(0,100-(+P.front||0)-(+P.back||0))}% (no front or back bonus). Front hits can be parried.</p>${num('len',P.len,10,10,900,'Fight length','s')}${num('party',P.party,5,0,300,'Anything else not listed','% more')}
+   ${arcBox()}<p class="mute sm">Arcana bonuses assume HP stays above 70%; tick only what's not already on your PvE stat sheet. Speed and Benediction scrolls (white or blue) don't change damage, so they're left out. Courage's Combat Speed is added to your Rotation tab's speed for this fight.</p></div></div>
+  <div class="card pbc"><h3 style="margin-top:0">Buffs from your party <span class="mute sm">· only your own party gets these</span></h3>
+   <p class="mute sm" style="margin:0 0 6px">Tick what your party members bring. Values are at max skill level; type your own if theirs are lower. Timed buffs count by uptime (share of the fight they're up). Your own class's buffs from the Skills tab already count, so don't tick them twice.</p>
+   <div class="pbl">${pbRows('party',P,PBD)}</div>${X.notes.length?`<p class="msg bad sm">${esc(X.notes.join(' · '))}: the stronger one counts.</p>`:''}</div>
+  <div class="card pbc"><h3 style="margin-top:0">Debuffs on Ludra <span class="mute sm">· everyone in the force gains from these</span></h3>
+   <p class="mute sm" style="margin:0 0 6px">Defense debuffs from different skills are added together here (capped at 100%), as testing on how they combine isn't published.</p>
+   <div class="pbl">${pbRows('force',P,PBD)}</div></div></div>`,table:`
+  ${rows.length?`<div class="tblw"><table class="chg rtab"><tr><th>Skill</th><th>Lv</th><th>Casts</th><th>Per hit${cmp?' (Now → Try)':''}</th><th>Total</th><th>Share</th></tr>${rows.map(r=>`<tr><td>${r.par?'↳ ':''}${esc(r.n)}${r.par?` <span class="mute sm">chain of ${esc(r.par)}</span>`:''}${r.crit>=1?' <span class="mute sm">always crits</span>':''}</td><td>${r.lv}</td><td>${r.c}</td><td>${cmp&&Math.abs(r.hT-r.hN)>.5?`<i class="mute">${f(r.hN)} →</i> `:''}<b>${f(r.hT)}</b></td><td>${f(r.hT*r.c)}</td><td>${dT?Math.round(r.hT*r.c/dT*100)+'%':''}</td></tr>`).join('')}</table></div>
+   <p class="mute sm">Casts come from your Rotation tab (macro lines, weaving, chains, cooldowns), run for ${f(dur)}s against a standing target with no downtime, so real fights with movement come out lower. Per-hit numbers are averages including crit, Double, Perfect and Multi-Hit.</p>`:'<p class="mute">Set up a rotation on the Rotation tab to see damage over the fight.</p>'}`,dT,dN,dur,cmp}}
+function pveRender(){const box=document.getElementById('pveBox');if(!box||S.view!=='pve')return;if(!LASTNT){render();return}const C=pveCalc();if(!C)return;box.innerHTML=C.big+C.sett+C.table;vfUpd()}
+function pbSet(t){const P=pveSt(),pb=P.pb=P.pb||{},k=t.dataset.pb,f=t.dataset.pf,o=pb[k]=pb[k]||{};if(f==='on'||f==='sp')o[f]=t.checked;else{if(t.value===''||t.value==='-'||/[.]$/.test(t.value))return;o[f]=+t.value;if(f==='lv')o[f]=Math.max(1,Math.round(o[f]))}save();const pos=t.selectionStart;pveRender();if(t.type!=='checkbox'){const n=document.querySelector(`[data-pb="${k}"][data-pf="${f}"]`);if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+function pveAfter(){fbarUpd()}
+function pvSet(t){const P=pveSt(),ks=t.dataset.pv.split('.');if(t.dataset.pv==='mode'){P.mode=t.value;P.boss.block=t.value==='hard'?1400:1000;save();pveRender();return}let o=P;for(const k of ks.slice(0,-1))o=o[k];const k=ks[ks.length-1];if(t.type==='text'&&(t.value===''||t.value==='-'||/[.]$/.test(t.value)))return;o[k]=t.type==='checkbox'?t.checked:t.tagName==='SELECT'&&(k==='shard'||k==='foodK'||k==='mode')?t.value:(+t.value||0);save();
+ const id=t.dataset.pv,pos=t.selectionStart;pveRender();const n=document.querySelector(`[data-pv="${id}"]`);if(n&&t.type==='text'){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
 function drawMit30(N,T,O){const box=document.getElementById('mit30');if(!box)return;const cls=S.oppCls,seq=oppSeq(O);
  if(!seq.length){box.innerHTML='<p class="mute">No skill data for this opponent class.</p>';return}
  const D=S.cmp?T:N,dmg=(d,n)=>skillHit(O,d,cls,n,20).avg,f=v=>Math.round(v).toLocaleString();
@@ -1535,7 +1842,8 @@ function drawCounters(N,T,O){const box=document.getElementById('ctrs');if(!box)r
 function render(){
  document.querySelectorAll('[data-mode]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.mode===(S.mode||'pvp')));
  document.body.classList.toggle('solo',!S.cmp);document.getElementById('resH').textContent=S.cmp?'What your changes do':'How you match up';
- let O=S.opp;const TS=tryStats();let T=S.cmp?TS.t:S.now;T=applyFB(T,O,(S.cmp?S.sk.tr:S.sk.now).cls);const N=S.cmp?S.now:T;O=applyFB(S.opp,N,S.oppCls,'ofb');fbBox();
+ document.querySelectorAll('[data-gwho]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.gwho===(S.who||'tr')));
+ let O=S.opp;const TS=tryStats();let T=S.cmp?TS.t:S.now;T=applyFB(T,O,(S.cmp?S.sk.tr:S.sk.now).cls);const N=S.cmp?S.now:T;LASTNT={N,T};O=applyFB(S.opp,N,S.oppCls,'ofb');fbBox();
  const ccN=ccList(S.sk.now,N),ccT=S.cmp?ccList(S.sk.tr,T):ccN;
  const hard=ccN.filter(c=>c.kind==='h'&&c.cd&&!/unpublished|on a stunned|after dodge/.test(c.label)).sort((a,b)=>b.ch-a.ch);
  const smN=hard[0]||{name:'A 50% stun',ch:50,kind:'h'},smT=ccT.find(c=>c.name===smN.name)||smN;
@@ -1574,7 +1882,7 @@ function render(){
   return row(`${esc(n)} <span class="mute">· ${esc(x.label)}</span>`,la,lb,true,PU,sa,sb)}));
  const oc=ccList(skDefault(S.oppCls,true),O);
  document.getElementById('ccOh').textContent=`${S.oppCls} crowd control on you`;
- charts(N,T,O,ccN,ccT,oc,smN);drawCounters(N,T,O);drawMit30(N,T,O);rotRender();quickMarks();
+ charts(N,T,O,ccN,ccT,oc,smN);drawCounters(N,T,O);drawMit30(N,T,O);rotRender();if(S.view==='pve')pveRender();quickMarks();fbarUpd();
  document.getElementById('ccO').innerHTML=oc.length?group(oc.map(c=>row(`${esc(c.name)} <span class="mute">· ${esc(c.label)}</span>`,land(O,N,c.kind,c.ch,c.name),land(O,T,c.kind,c.ch,c.name),false,PU,`base ${c.ch}%`,`base ${c.ch}%`))):'<p class="mute">No crowd control listed for this class.</p>';
  document.getElementById('bar').innerHTML=[['Damage you take',H[0],''],['Your damage through',H[1],''],[smN.name,H[2],PU]].map(([l,h,u])=>{const same=Math.abs(h[2]-h[1])<.05,c=same?'':((h[2]>h[1])===h[3]?'good':'bad');return `<span>${l}<b class="${c}">${r1(h[2])}${u}</b></span>`}).join('');
  // editor marks
@@ -1597,24 +1905,28 @@ function attrEd(){
  document.getElementById('attrEd').innerHTML=AT.map(g=>`<details class="g" open><summary><span>${g[0]} attributes</span></summary><table class="in"><tr><th>Attribute</th><th>Now</th><th class="tryh">Try</th><th class="dv">Change</th></tr>${g[1].map(a=>`<tr id="arow-${a[0]}"><td>${a[1]}<small>${a[2]}</small></td><td class="nowc">${box('atn',a[0],a[1]+' Now',S.at.now[a[0]]||0,0,999,1)}</td><td class="try">${box('att',a[0],a[1]+' Try',S.at.tr[a[0]]||0,0,999,1)}</td><td class="dv" id="adv-${a[0]}"></td></tr>`).join('')}</table></details>`).join('');
 }
 function skillsEd(){
- const w=S.cmp?S.who:'now',sk=S.sk[w],{ms:MS,sl:SL}=CLASSDATA[sk.cls];document.getElementById('myCls').value=sk.cls;
+ const w=S.cmp?S.who:'now',sk=S.sk[w],{ms:MS,sl:SL}=CLASSDATA[sk.cls];document.getElementById('myCls').value=sk.cls;document.getElementById('hCls').value=sk.cls;
  for(const b of document.querySelectorAll('#skWho button'))b.setAttribute('aria-pressed',b.dataset.who===w);
  const eq=SL.filter(s=>sk.sl[s[0]].eq).length;
- const ms=MS.map(m=>{const c=sk.ms[m[0]],gb=gearSkillBonus(sk,m[0]),lv=effLv(sk,m[0],c.lv),slots=slotsAt(lv),used=c.sp.filter(i=>lv>=SPEC_LV[i]).length;
-  return `<div class="sk"><div class="hd"><div class="nm">${m[0]}<small>${m[2]?m[2][2]+' · '+m[2][1]+'% base':'No crowd control'}${m[1]?' · '+m[1]+'s cooldown':''}</small></div>
-  <div class="lv">Level ${box('sl_'+w,m[0],m[0]+' level',c.lv,1,40,1)}${gb?`<span class="gb">${gb>0?'+':'−'}${Math.abs(gb)} from gear = ${lv}</span>`:''}<span class="slots" title="Specialty slots">${[0,1,2].map(i=>`<i class="${i<used?'f':i<slots?'':'x'}"></i>`).join('')} ${used}/${slots}</span></div></div>
-  <div class="specs">${m[3].map((sp,i)=>{const lock=lv<SPEC_LV[i],on=c.sp.includes(i)&&!lock,full=!on&&used>=slots;return `<button class="spec ${lock?'lock':''}" data-ms="${m[0]}" data-i="${i}" aria-pressed="${on}" ${lock||full?'disabled':''} title="${lock?'Unlocks at skill level '+SPEC_LV[i]:full?'All specialty slots are full':''}"><em>${i+1} · Lv${SPEC_LV[i]}</em><span>${sp[0]}</span></button>`}).join('')}</div></div>`}).join('');
- const sl=SL.map(s=>{const c=sk.sl[s[0]];return `<div class="sk"><div class="hd"><div class="nm">${s[0]}<small>${s[2]?s[2][2]+' · '+s[2][1]+'% base':'No crowd control'} · ${s[1]}s cooldown</small></div>
-  <div class="lv"><label class="chk"><input type="checkbox" data-eq="${s[0]}" ${c.eq?'checked':''} ${!c.eq&&eq>=5?'disabled':''}> Equipped</label>${c.eq?'Level '+box('st_'+w,s[0],s[0]+' level',c.lv,1,25,1):''}</div></div>
-  ${c.eq?`<div class="specs">${s[3].map((sp,i)=>{const on=c.lv>=(i+1)*5;return `<span class="spec auto ${on?'':'lock'}" aria-pressed="${on}"><em>Lv${(i+1)*5}</em><span>${sp[0]}</span></span>`}).join('')}</div>`:''}</div>`}).join('');
+ S.skOpen=S.skOpen||{};const OPEN=S.skOpen,tip='Left click: level up · Right click (or long-press / Shift+click): level down';
+ const ms=MS.map(m=>{const c=sk.ms[m[0]],gb=gearSkillBonus(sk,m[0]),lv=effLv(sk,m[0],c.lv),slots=slotsAt(lv),used=c.sp.filter(i=>lv>=SPEC_LV[i]).length,open=!!OPEN[m[0]];
+  const onTxt=c.sp.filter(i=>lv>=SPEC_LV[i]).sort((a,b)=>a-b).map(i=>`${i+1}. ${m[3][i][0]}`);
+  return `<div class="skt ${open?'open':''}"><button class="skb" data-lvw="sl_${w}" data-lvk="${esc(m[0])}" title="${tip}"><span class="skn">${m[0]}</span><span class="skl">Lv ${lv}</span>
+  <small>${m[2]?m[2][2]+' '+m[2][1]+'%':'No CC'}${m[1]?' · '+m[1]+'s':''}${gb?` · ${c.lv} ${gb>0?'+':'−'} ${Math.abs(gb)} gear`:''}</small>${onTxt.length?`<small class="sks">${esc(onTxt.join(' · '))}</small>`:''}</button>
+  <div class="spd"><span class="cnt" title="Specialty slots used / open at this level">${used}/${slots}</span>${m[3].map((sp,i)=>{const lock=lv<SPEC_LV[i],on=c.sp.includes(i)&&!lock,full=!on&&used>=slots;return `<button class="sp" data-ms="${esc(m[0])}" data-i="${i}" aria-pressed="${on}" ${lock||full?'disabled':''} title="${esc(sp[0])}${lock?' — unlocks at skill level '+SPEC_LV[i]:full?' — all slots full':''}">${i+1}</button>`}).join('')}<button class="more" data-skopen="${esc(m[0])}" aria-expanded="${open}">${open?'Hide':'Details'}</button></div>
+  ${open?`<div class="specs">${m[3].map((sp,i)=>{const lock=lv<SPEC_LV[i],on=c.sp.includes(i)&&!lock,full=!on&&used>=slots;return `<button class="spec ${lock?'lock':''}" data-ms="${esc(m[0])}" data-i="${i}" aria-pressed="${on}" ${lock||full?'disabled':''} title="${lock?'Unlocks at skill level '+SPEC_LV[i]:full?'All specialty slots are full':''}"><em>${i+1} · Lv${SPEC_LV[i]}</em><span>${sp[0]}</span></button>`}).join('')}</div>`:''}</div>`}).join('');
+ const sl=SL.map(s=>{const c=sk.sl[s[0]],open=!!OPEN['st:'+s[0]],act=c.eq?s[3].map((sp,i)=>[i,sp]).filter(([i])=>c.lv>=(i+1)*5):[];
+  return `<div class="skt ${c.eq?'':'off'} ${open?'open':''}"><button class="skb" data-stg="${esc(s[0])}" data-sw="${w}" title="${c.eq?tip+' (✕ unequips)':eq>=5?'Five stigmas already equipped':'Left click to equip'}"><span class="skn">${s[0]}</span><span class="skl">${c.eq?'Lv '+c.lv:'Off'}</span>
+  <small>${s[2]?s[2][2]+' '+s[2][1]+'%':'No CC'} · ${s[1]}s</small>${act.length?`<small class="sks">${esc(act.map(([i,sp])=>`Lv${(i+1)*5}: ${sp[0]}`).join(' · '))}</small>`:''}</button>
+  ${c.eq?`<div class="spd">${s[3].map((sp,i)=>`<span class="sp auto" role="img" aria-pressed="${c.lv>=(i+1)*5}" title="Lv${(i+1)*5}: ${esc(sp[0])}" style="display:inline-grid;place-items:center">${(i+1)*5}</span>`).join('')}<button class="more" data-skopen="st:${esc(s[0])}" aria-expanded="${open}">${open?'Hide':'Details'}</button><button class="more unq" data-unq="${esc(s[0])}" data-sw="${w}" title="Unequip ${esc(s[0])}" aria-label="Unequip ${esc(s[0])}" style="margin-left:0">✕</button></div>
+  ${open?`<div class="specs">${s[3].map((sp,i)=>{const on=c.lv>=(i+1)*5;return `<span class="spec auto ${on?'':'lock'}" aria-pressed="${on}"><em>Lv${(i+1)*5}</em><span>${sp[0]}</span></span>`}).join('')}</div>`:''}`:''}</div>`}).join('');
  const bf=specsOn(sk).filter(x=>x.e.buff);
  document.getElementById('skEd').innerHTML=`<div class="irow"><button id="impSkills">Import skills from screenshots</button><span class="mute">Reads levels, specialties and stigmas from your Skills window.</span></div><p class="note">Specialty slots open at skill level 8, 12 and 20; options 1–3 need level 8, option 4 needs 12, option 5 needs 16. Levels 1–10 come from skill points, higher levels from gear, Arcana and Daevanion. Stigma bonuses switch on at stigma level 5, 10, 15 and 20 (max 25, five equipped).</p>
- <h3>Passives</h3><p class="${w==='now'?'note':'mute'}" style="margin:0">${w==='now'?'<b>Set these to your real passive levels.</b> The stats on your character sheet already include them, so the calculator needs to know your levels to work out what a change adds. Skill screenshots of the passive list fill them in. Try follows any level you change here unless you set Try differently.':'Your Now stats already include your passives at your Now levels; change a level here to see what it adds or takes away.'} Gear lines that add passive levels count.</p>${(PASV[sk.cls]||[]).map(P=>{const lv=plv(sk,P.n),raw=plvRaw(sk,P.n),fmt=(sm,lab,mode,k)=>{const v=pAt(sm,lv),pc=mode==='mul'||/%/.test(lab)||(SD[k]&&/%/.test(SD[k][1]));return `${pc?'+'+r1(v).replace(/\.0$/,'')+'%':'+'+Math.round(v).toLocaleString()} ${esc(lab.replace(/ %/g,'').replace(/ chance$/,' chance'))}`},cut=lab=>{const m=lab.match(/^(.*?) ((?:for|while|after|every)\b.*|\(.*)$/);return m?[m[1],m[2].replace(/^\((.*)\)$/,'$1')]:[lab,'']};
-  return `<div class="sk"><div class="hd"><div class="nm">${esc(P.n)}<small>${(P.a||[]).filter(x=>x[2]).map(x=>fmt(x[1],x[2],x[3],x[0])).join(' · ')}${P.proc?(P.a?' · ':'')+esc(P.proc)+(skd(sk.cls,P.n)?' '+Math.round(skd(sk.cls,P.n).f[lv-1]).toLocaleString()+' + '+skd(sk.cls,P.n).p+'% Attack':''):''}${lv!==raw?` <span class="tag">Lv ${lv} with gear</span>`:''}</small>
-   ${(FBUFF[sk.cls]||[]).filter(b=>b.pas===P.n).map(b0=>{const b=fbResolve(b0,sk);if(!b)return '';const on=!!((S.fb||{})[sk.cls]||{})[b.k];return `<button class="pcb" data-fb="${b.k}" aria-pressed="${on}" title="${on?'Counted':'Not counted'} — the same switch as Skill buffs up">${on?'✓ ':''}${/on them$/.test(b.n)?'On them: ':''}${esc(b.t)} <span class="mute">· ${esc(b.w.replace(/ · passive$/,''))}</span></button>`}).join('')}</div>
-   <div class="lv">Level ${box('pl_'+w,P.n,P.n+' level',raw,1,40,1)}</div></div></div>`}).join('')}
+ <h3>Passives</h3><p class="${w==='now'?'note':'mute'}" style="margin:0">${w==='now'?'<b>Set these to your real passive levels.</b> The stats on your character sheet already include them, so the calculator needs to know your levels to work out what a change adds. Skill screenshots of the passive list fill them in. Try follows any level you change here unless you set Try differently.':'Your Now stats already include your passives at your Now levels; change a level here to see what it adds or takes away.'} Gear lines that add passive levels count.</p><div class="skg">${(PASV[sk.cls]||[]).map(P=>{const lv=plv(sk,P.n),raw=plvRaw(sk,P.n),fmt=(sm,lab,mode,k)=>{const v=pAt(sm,lv),pc=mode==='mul'||/%/.test(lab)||(SD[k]&&/%/.test(SD[k][1]));return `${pc?'+'+r1(v).replace(/\.0$/,'')+'%':'+'+Math.round(v).toLocaleString()} ${esc(lab.replace(/ %/g,'').replace(/ chance$/,' chance'))}`},cut=lab=>{const m=lab.match(/^(.*?) ((?:for|while|after|every)\b.*|\(.*)$/);return m?[m[1],m[2].replace(/^\((.*)\)$/,'$1')]:[lab,'']};
+  return `<div class="skt"><button class="skb" data-lvw="pl_${w}" data-lvk="${esc(P.n)}" title="${tip}"><span class="skn">${esc(P.n)}</span><span class="skl">Lv ${lv}</span><small>${(P.a||[]).filter(x=>x[2]).map(x=>fmt(x[1],x[2],x[3],x[0])).join(' · ')}${P.proc?(P.a?' · ':'')+esc(P.proc)+(skd(sk.cls,P.n)?' '+Math.round(skd(sk.cls,P.n).f[lv-1]).toLocaleString()+' + '+skd(sk.cls,P.n).p+'% Attack':''):''}${lv!==raw?` · ${raw} + gear`:''}</small></button>
+   ${(FBUFF[sk.cls]||[]).filter(b=>b.pas===P.n).map(b0=>{const b=fbResolve(b0,sk);if(!b)return '';const on=!!((S.fb||{})[sk.cls]||{})[b.k];return `<button class="pcb" data-fb="${b.k}" aria-pressed="${on}" title="${on?'Counted':'Not counted'} — the same switch as Skill buffs up">${on?'✓ ':''}${/on them$/.test(b.n)?'On them: ':''}${esc(b.t)} <span class="mute">· ${esc(b.w.replace(/ · passive$/,''))}</span></button>`}).join('')}</div>`}).join('')}</div>
  <h3>Conditional buffs</h3>${bf.length?`<p class="mute" style="margin:0">These only last part of a fight. Tick the ones you want counted in this build's stats.</p><div class="buffs">${bf.map(x=>`<label class="chk"><input type="checkbox" data-bf="${esc(x.e.buff[3])}" ${sk.bf[x.e.buff[3]]?'checked':''}> ${esc(x.e.buff[3])}</label>`).join('')}</div>`:'<p class="mute" style="margin:0">None unlocked. Some specialties and stigma bonuses add Block or damage tolerance while they are up.</p>'}
- <h3>Mastery skills</h3>${ms}<h3>Stigmas <span class="mute" style="font-family:inherit;font-size:14px">${eq}/5 equipped</span></h3>${sl}`;
+ <h3>Mastery skills</h3><p class="mute" style="margin:0">Left click a skill to level it up, right click (long-press on a phone, or Shift+click) to level it down. The numbered buttons pick specialties (hover for the text); Details shows them all.</p><div class="skg">${ms}</div><h3>Stigmas <span class="mute" style="font-family:inherit;font-size:14px">${eq}/5 equipped</span></h3><p class="mute" style="margin:0">Left click an unequipped stigma to equip it; ✕ unequips it.</p><div class="skg">${sl}</div>`;
 }
 function oppTop(){
  const p=PRE[S.oppName];document.getElementById('oppCls').value=S.oppCls;document.getElementById('preOpp').value=p?S.oppName:'';
@@ -1629,7 +1941,7 @@ function oppEd(){
  document.getElementById('oed').innerHTML=ST.map(s=>`<div class="r"><label for="opp-${s[0]}">${s[1]}</label>${box('opp',s[0],'Opponent '+s[1],S.opp[s[0]],s[2],s[3],s[4])}</div>`).join('');
  document.getElementById('gl').innerHTML=GD.map(x=>`<div class="r"><label for="g-${x[0]}">${x[1]}</label><input type="number" id="g-${x[0]}" data-g="${x[0]}" step="any" value="${S.g[x[0]]}" style="min-height:40px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-align:right;padding:0 8px;font-size:16px"></div>`).join('');
 }
-function tabs(){for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.tab===S.tab;b.setAttribute('aria-selected',on);document.getElementById('tab-'+b.dataset.tab).hidden=!on}}
+function tabs(){return;for(const b of document.querySelectorAll('#tabs button')){const on=b.dataset.tab===S.tab;b.setAttribute('aria-selected',on);document.getElementById('tab-'+b.dataset.tab).hidden=!on}}
 
 // ---------- inputs ----------
 function setStat(w,k,raw){
@@ -1648,6 +1960,34 @@ function onVal(w,k,raw,step){
  if(w.startsWith('pl_')){const cur=plvRaw(sk,k),v=cl(Math.round(step?cur+step:+raw||1),1,40),setL=(b,x)=>{if(k==='Ironclad Defense')b.ic=x;else{b.pl=b.pl||{};b.pl[k]=x}};
   if(who==='now'&&S.sk.tr!==sk&&S.sk.tr.cls===sk.cls&&plvRaw(S.sk.tr,k)===cur)setL(S.sk.tr,v);setL(sk,v);skillsEd();refreshTry();render();return}
 }
+function skLevel(b,dir){const d=b.dataset;
+ if(d.lvw){onVal(d.lvw,d.lvk,null,dir);save();return}
+ if(d.stg){const sk=S.sk[d.sw],c=sk.sl[d.stg],{sl:SL}=CLASSDATA[sk.cls],eq=SL.filter(x=>sk.sl[x[0]].eq).length;
+  if(!c.eq){if(dir>0&&eq<5){c.eq=true;c.lv=c.lv||1}else return}
+  else c.lv=cl(c.lv+dir,1,25);
+  skillsEd();refreshTry();render();save()}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.skb');if(!b)return;e.preventDefault();e.stopPropagation();skLevel(b,e.shiftKey?-1:1)},true);
+document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('.skb');if(!b)return;e.preventDefault();skLevel(b,-1)});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-unq]');if(!b)return;e.stopPropagation();const sk=S.sk[b.dataset.sw];sk.sl[b.dataset.unq].eq=false;skillsEd();refreshTry();render();save()},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-skopen]');if(!b)return;e.stopPropagation();S.skOpen=S.skOpen||{};const k=b.dataset.skopen;S.skOpen[k]=!S.skOpen[k];skillsEd();save()},true);
+const SAVED={};
+function svOpts(){const ks=Object.keys(SAVED),o='<option value="">Saved builds…</option>'+ks.map(k=>`<optgroup label="${esc(k)} (${esc(SAVED[k].cls)})"><option value="now|${esc(k)}">Load into Now</option><option value="tr|${esc(k)}">Load into Try</option><option value="opp|${esc(k)}">Use as opponent</option><option value="del|${esc(k)}">Delete</option></optgroup>`).join('');
+ document.getElementById('svLoad').innerHTML=o;const all=Object.keys(PRE).map(k=>`<option>${esc(k)}</option>`).join('');
+ for(const [id,lab] of [['preYou','Fill Now with a preset…'],['preTry','Fill Try with a preset…']]){const el=document.getElementById(id);if(el)el.innerHTML=`<option value="">${lab}</option>`+all}
+ const po=document.getElementById('preOpp');if(po){po.innerHTML='<option value="">Imported or edited</option>'+all;po.value=PRE[S.oppName]?S.oppName:''}}
+function svSave(which){const nm=(document.getElementById('svName').value||'').trim()||`Build ${Object.keys(SAVED).length+1}`,key='★ '+nm,w=which==='tr'&&S.cmp?'tr':'now';
+ const st=w==='tr'?{...tryStats().t}:{...S.now},sk=JSON.parse(JSON.stringify(S.sk[w])),P=pveSt();
+ SAVED[nm]={s:st,a:{...(w==='tr'?S.at.tr:S.at.now)},cls:sk.cls,sk,pve:{...P.ex[w]},saved:1};PRE[key]=SAVED[nm];svOpts();
+ document.getElementById('svName').value='';const b=document.getElementById(which==='tr'?'svTry':'svNow'),t0=b.textContent;b.textContent='Saved ✓';setTimeout(()=>b.textContent=t0,1200)}
+function svLoad(v){const i=v.indexOf('|'),act=v.slice(0,i),nm=v.slice(i+1),p=SAVED[nm];if(!p)return;
+ if(act==='del'){delete SAVED[nm];delete PRE['★ '+nm];svOpts();return}
+ if(act==='opp'){S.opp={...p.s};S.oppName='★ '+nm;S.oppCls=p.cls;oppEd();render();save();return}
+ if(act==='now'){S.now={...p.s};S.at.now={...p.a};S.at.tr={...p.a};S.sk={now:JSON.parse(JSON.stringify(p.sk)),tr:JSON.parse(JSON.stringify(p.sk))};S.man={};const P=pveSt();P.ex.now={...p.pve};P.ex.tr={...p.pve}}
+ else{if(!S.cmp){S.cmp=true;document.getElementById('cmpT').checked=true;document.body.classList.remove('solo')}S.sk.tr=JSON.parse(JSON.stringify(p.sk));S.at.tr={...p.a};S.man={};pveSt().ex.tr={...p.pve};const TS=tryStats();
+  for(const x of ST){const k=x[0],m=(p.s[k]??S.now[k])-(S.now[k]+(TS.A.d[k]||0)+(TS.K.d[k]||0));if(Math.abs(m)>1e-6)S.man[k]=m}}
+ statsEd();attrEd();skillsEd();gearEd();quickEd();render();save()}
+document.addEventListener('click',e=>{const t=e.target;if(t.id==='svNow'){e.stopPropagation();svSave('now')}else if(t.id==='svTry'){e.stopPropagation();svSave('tr')}},true);
+document.addEventListener('keydown',e=>{if(e.target.id==='svName'&&e.key==='Enter'){e.preventDefault();svSave(S.cmp&&S.who==='tr'?'tr':'now')}});
 function refreshTry(){const T=tryStats().t;for(const s of ST){const t=document.getElementById('tr-'+s[0]);if(t)t.value=fmtNum(s[0],T[s[0]])}}
 document.addEventListener('input',e=>{const t=e.target,d=t.dataset;
  if(d.qa){if(!S.cmp){S.cmp=true;document.getElementById('cmpT').checked=true;statsEd();skillsEd();gearEd()}S.at.tr[d.qa]=Math.round(+t.value||0);attrEd();refreshTry();render();return}
@@ -1667,13 +2007,15 @@ document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
  if(d.eq){const sk=S.sk[S.who];sk.sl[d.eq].eq=t.checked;skillsEd();refreshTry();render()}
  if(d.bf!==undefined){const sk=S.sk[S.who];if(t.checked)sk.bf[d.bf]=1;else delete sk.bf[d.bf];refreshTry();render()}
  if(d.pc!==undefined){const [w,n]=d.pc.split('|'),sk=S.sk[w.slice(3)];sk.pc=sk.pc||{};sk.pc[n]=t.checked;save();refreshTry();render()}
- if(t.id==='preTry'&&t.value){const p=PRE[t.value];if(p.cls&&p.cls!==S.sk.tr.cls){S.sk.tr=skDefault(p.cls);skillsEd()}S.at.tr={...p.a};S.man={};const TS=tryStats();
+ if(t.id==='preTry'&&t.value){const p=PRE[t.value];if(p.saved){svLoad('tr|'+t.value.slice(2));t.value='';return}if(p.cls&&p.cls!==S.sk.tr.cls){S.sk.tr=skDefault(p.cls);skillsEd()}S.at.tr={...p.a};S.man={};if(p.pve){pveSt().ex.tr={...p.pve}}const TS=tryStats();
   for(const s of ST){const k=s[0],m=(p.s[k]??S.now[k])-(S.now[k]+(TS.A.d[k]||0)+(TS.K.d[k]||0));if(Math.abs(m)>1e-6)S.man[k]=m}
   t.value='';if(!S.cmp){S.cmp=true;document.getElementById('cmpT').checked=true;document.body.classList.remove('solo')}statsEd();attrEd();render()}
- if(t.id==='preYou'&&t.value){const p=PRE[t.value];if(p.cls&&p.cls!==S.sk.now.cls){S.sk={now:skDefault(p.cls),tr:skDefault(p.cls)};skillsEd()}S.now={...p.s};S.at.now={...p.a};S.at.tr={...p.a};S.man={};t.value='';statsEd();attrEd();render()}
+ if(t.id==='preYou'&&t.value){const p=PRE[t.value];if(p.saved){svLoad('now|'+t.value.slice(2));t.value='';return}if(p.cls&&p.cls!==S.sk.now.cls){S.sk={now:skDefault(p.cls),tr:skDefault(p.cls)};skillsEd()}S.now={...p.s};S.at.now={...p.a};S.at.tr={...p.a};S.man={};if(p.pve){const P=pveSt();P.ex.now={...p.pve};P.ex.tr={...p.pve}}if(p.cs!=null){S.rotg=S.rotg||{};S.rotg.cs=p.cs}t.value='';statsEd();attrEd();render()}
  if(t.id==='preOpp'&&t.value){S.opp={...PRE[t.value].s};S.oppName=t.value;S.oppCls=PRE[t.value].cls||S.oppCls;oppEd();render()}
  if(t.id==='oppCls'){S.oppCls=t.value;oppTop();render()}
  if(t.id==='cmpT'){S.cmp=t.checked;if(!S.cmp)S.who='now';else S.who='tr';statsEd();attrEd();skillsEd();gearEd();quickEd();render()}
+ if(t.id==='hCls'){const m=document.getElementById('myCls');m.value=t.value;m.dispatchEvent(new Event('change',{bubbles:true}));return}
+ if(t.id==='svLoad'&&t.value){svLoad(t.value);t.value='';return}
  if(t.id==='myCls'){const c=t.value;S.sk={now:skDefault(c),tr:skDefault(c)};skillsEd();refreshTry();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.ofb){const c=S.oppCls;S.ofb=S.ofb||{};const o=S.ofb[c]=S.ofb[c]||{};if(o[d.ofb])delete o[d.ofb];else o[d.ofb]=1;render();return}
@@ -1682,37 +2024,61 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(d.step){onVal(d.w,d.k,null,+d.step);return}
  if(d.qareset){S.at.tr[d.qareset]=S.at.now[d.qareset]||0;attrEd();refreshTry();quickEd();render();return}
  if(d.qreset){delete S.man[d.qreset];S.focus=d.qreset;refreshTry();quickEd();render();return}
- if(d.gw){S.gw=d.gw;gearEd();save();return}
+ if(d.gw){S.gw=d.gw;S.who=d.gw;gearEd();skillsEd();render();save();return}
  if(d.gadd){const G=S.gear[S.cmp?S.gw:'now'][d.gadd],g=GSD[d.gadd],used=new Set(G.lines.map(x=>x.k)),r=poolOf(g,G).find(p=>TGT[p[0]]&&!used.has(p[0]));if(r)G.lines.push({t:'stat',k:r[0],v:r[3]});gearEd();refreshTry();skillsEd();render();return}
  if(d.gx){S.gear[S.cmp?S.gw:'now'][d.gx].lines.splice(+d.gi,1);gearEd();refreshTry();skillsEd();render();return}
  if(b.id==='gearCopy'){S.gear.tr=JSON.parse(JSON.stringify(S.gear.now));gearEd();refreshTry();skillsEd();render();return}
  if(d.tab){S.tab=d.tab;tabs();save();return}
- if(d.who){S.who=d.who;skillsEd();save();return}
+ if(d.who){S.who=d.who;S.gw=d.who;skillsEd();gearEd();render();save();return}
+ if(d.gwho){S.who=d.gwho;S.gw=d.gwho;statsEd();attrEd();skillsEd();gearEd();quickEd();render();save();return}
  if(d.ms!==undefined&&d.i!==undefined){const c=S.sk[S.who].ms[d.ms],i=+d.i;c.sp=c.sp.includes(i)?c.sp.filter(x=>x!==i):[...c.sp,i];skillsEd();refreshTry();render();return}
  if(d.copy==='stats'){S.man={};S.gear.tr=JSON.parse(JSON.stringify(S.gear.now));S.at.tr={...S.at.now};S.sk.tr=JSON.parse(JSON.stringify(S.sk.now));statsEd();attrEd();skillsEd();gearEd();quickEd();render()}
  if(d.copy==='attr'){S.at.tr={...S.at.now};attrEd();refreshTry();render()}
  if(d.copy==='skills'){S.sk.tr=JSON.parse(JSON.stringify(S.sk.now));skillsEd();refreshTry();render()}
- if(b.id==='openImp'){IMP.what='stats';impWhat();document.getElementById('imp').classList.add('on');document.getElementById('imp').scrollIntoView({behavior:'smooth',block:'start'})}
+ if(b.id==='openImp'){IMP.what='stats';impWhat();openSheet('imp')}
  if(b.id==='editOpp'){const d=document.getElementById('oppBox');d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}
- if(b.id==='impOpp'){IMP.what='stats';impWhat();IMP.to='opp';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to==='opp');document.getElementById('imp').classList.add('on');document.getElementById('imp').scrollIntoView({behavior:'smooth',block:'start'})}
- if(b.id==='closeImp')document.getElementById('imp').classList.remove('on');
+ if(b.id==='impOpp'){IMP.what='stats';impWhat();IMP.to='opp';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to==='opp');openSheet('imp')}
+ if(b.id==='closeImp')closeSheet();
  if(d.what){IMP.what=d.what;impWhat();return}
- if(b.id==='impSkills'){IMP.what='skills';IMP.to=S.cmp&&S.who==='tr'?'tr':'now';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to===IMP.to);impWhat();document.getElementById('imp').classList.add('on');document.getElementById('imp').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.id==='impSkills'){IMP.what='skills';IMP.to=S.cmp&&S.who==='tr'?'tr':'now';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to===IMP.to);impWhat();openSheet('imp');return}
  if(b.id==='applySk')applySk();
  if(d.to){if(d.to==='opp'&&IMP.what==='skills')return;IMP.to=d.to;for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x===b)}
- if(d.how){for(const x of document.querySelectorAll('#impHow button'))x.setAttribute('aria-pressed',x===b);document.getElementById('howShot').hidden=d.how!=='shot';document.getElementById('howPaste').hidden=d.how!=='paste'}
+ if(d.how){for(const x of document.querySelectorAll('#impHow button'))x.setAttribute('aria-pressed',x===b);document.getElementById('howShot').hidden=d.how!=='shot';document.getElementById('howPaste').hidden=d.how!=='paste';document.getElementById('howFlex').hidden=d.how!=='flex';if(d.how==='flex'&&IMP.what!=='skills'){IMP.what='skills';impWhat()}document.getElementById('found').innerHTML=''}
  if(b.id==='readPaste')showFound(parseText(document.getElementById('paste').value),'text');
  if(b.id==='readShots')readShots();
  if(b.id==='applyImp')applyImp();
 });
 
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='theoMine'){S.theo=S.theo||{};S.theo[S.cmp?S.gw:'now']=t.value;save();render()}if(t.id==='theoOpp'){S.theo=S.theo||{};S.theo.opp=t.value;save();render()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.pb!==undefined&&t.type!=='checkbox'){pbSet(t);return}if(!t.dataset||t.dataset.pv===undefined||t.tagName==='SELECT'||t.type==='checkbox')return;pvSet(t)});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.pb!==undefined&&t.type==='checkbox'){pbSet(t);return}if(t.dataset&&t.dataset.pv!==undefined&&(t.tagName==='SELECT'||t.type==='checkbox')){pvSet(t);return}if(t.id==='theoMine'){S.theo=S.theo||{};S.theo[S.cmp?S.gw:'now']=t.value;save();render()}if(t.id==='theoOpp'){S.theo=S.theo||{};S.theo.opp=t.value;save();render()}});
 document.addEventListener('pointerdown',e=>{const q=e.target.closest&&e.target.closest('[data-qk]');if(q&&S.focus!==q.dataset.qk){S.focus=q.dataset.qk;render()}});
 document.addEventListener('focusin',e=>{const q=e.target.closest&&e.target.closest('[data-qk]');if(q&&S.focus!==q.dataset.qk){S.focus=q.dataset.qk;render()}});
 // ---------- import ----------
 const IMP={to:'now',what:'stats',files:[],found:{},sk:null};
 const NAMES={restoration:'rest','restoration penetration':'restPen','restoration penetra':'restPen','restoration penetr':'restPen',regeneration:'rest','regeneration penetration':'restPen','perfect chance':'perfect','perfect resist':'perfRes','multi hit chance':'multi','multi hit resist':'multiRes','front attack damage boost':'fadb','front attack dama':'fadb','back attack damage boost':'badb','back attack damag':'badb','front attack damage tolerance':'fadt','back attack damage tolerance':'badt','critical attack':'critAtk','critical damage defense':'critDef','critical damage de':'critDef','front attack':'frontAtk','front defense':'frontDef','back attack':'backAtk','back defense':'backDef',attack:'atk','pvp attack':'pvpAtk','weapon damage boost':'wdb','weapon damage b':'wdb','damage boost':'db','pvp damage boost':'pvpDb',penetration:'pen',accuracy:'acc','pvp accuracy':'pvpAcc','critical hit':'crit','pvp critical hit':'pvpCrit','critical damage boost':'cdb','critical damage bo':'cdb','double chance':'dbl','block penetration':'blockPen','endurance penetration':'endPen','endurance penetra':'endPen',defense:'def','damage tolerance':'dt','pvp damage tolerance':'pvpDt','pvp damage tolera':'pvpDt','weapon damage tolerance':'wdt','weapon damage to':'wdt','critical hit resist':'critRes','pvp critical hit resist':'pvpCritRes','pvp critical hit resi':'pvpCritRes','critical damage tolerance':'cdt','critical damage tol':'cdt','double resist':'dblRes',endurance:'end',block:'block','pvp block':'pvpBlock',evasion:'eva','pvp evasion':'pvpEva','stun chance':'sec','knockdown chance':'sec','fear chance':'secO','root chance':'secO','stun resist':'res','knockdown resist':'res','fear resist':'resO','root resist':'resO',hp:'hp',cooldown:'cdr','cooldown reduction':'cdr',might:'might',dexterity:'dex',precision:'prec',constitution:'con',intelligence:'int',willpower:'will',justice:'justice',nezekan:'justice',freedom:'freedom',vaizel:'freedom',illusion:'illusion',kaisinel:'illusion',life:'life',yustiel:'life',time:'time',siel:'time',destruction:'destruction',zikel:'destruction',death:'death',triniel:'death',wisdom:'wisdom',lumiel:'wisdom',destiny:'destiny',marchutan:'destiny',space:'space',israphel:'space'};
 const LABEL=k=>SD[k]?SD[k][1]:AD[k]?AD[k][1]:k;
+// ---- AionFlex build codes: "af1." + base64url JSON (format aionflex-build), decoded locally
+function b64bytes(s){try{s=s.replace(/-/g,'+').replace(/_/g,'/').replace(/\s+/g,'');while(s.length%4)s+='=';const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}catch(e){return null}}
+const tryJSON=t=>{if(typeof t!=='string')return null;t=t.trim();if(!/^[\[{]/.test(t))return null;try{return JSON.parse(t)}catch(e){return null}};
+// skill code = class(2) + skill(2) + 0000; names from aion2.app/db/skills
+const AF_CLS={"11": "Gladiator", "12": "Templar", "13": "Assassin", "14": "Ranger", "15": "Sorcerer", "16": "Spiritmaster", "17": "Cleric", "18": "Chanter"},AF_SK={"12":{"71":"Enhance Health","13":"Poach","04":"Pummel","01":"Vicious Strike","10":"Shield Smite","24":"Judgment","34":"Flash Rampage","72":"Warding Shield","27":"Debilitating Smash","35":"Warding Strike","73":"Punishing Benediction","43":"Shield Rush","74":"Ironclad Defense","30":"Annihilate","75":"Guarding Seal","09":"Punishment","76":"Impact Hit","26":"Defiance","77":"Insulting Roar","78":"Fury","20":"Armor of Balance","70":"Assault Fury","45":"Battlefield Banner","25":"Comrade in Arms","07":"Doom Shield","31":"Empyrean Lord's Punishment","41":"Executing Blade","22":"Grapple","32":"Nezekan's Shield","23":"Noble Armor","19":"Second Skin","11":"Shield of Protection","12":"Taunt","79":"Survival Willpower","80":"Block Pain"},"11":{"02":"Keen Strike","19":"Leaping Slam","01":"Rending Blow","71":"Survival Stance","29":"Mocking Blade","17":"Overhead Slam","28":"Sword Aura Rampage","72":"Protection Armor","20":"Ankle Slice","05":"Crushing Wave","73":"Blood Absorption","36":"Rush Strike","74":"Identify Weakness","30":"Aerial Snare","75":"Attack Preparation","10":"Ruinous Blow","76":"Impact Hit","26":"Defiance","77":"Destructive Impulse","78":"Experienced Counterstrike","13":"Armor of Balance","70":"Assault Strike","08":"Blade Toss","11":"Focused Block","43":"Forced Restraint","45":"Fracturing Rush","34":"Lifestealing Blade","40":"Lunge Stance","39":"Rage Burst","38":"Tenaciousness","41":"Wave Armor","24":"Wrath Wave","25":"Zikel's Blessing","79":"Survival Willpower","80":"Murderous Burst"},"13":{"71":"Heightened Sixth Sense","01":"Quick Slice","10":"Savage Roar","07":"Shadowstrike","06":"Ambush","35":"Heart Gore","34":"Storm Rampage","72":"Exploit Weakness","21":"Whirlwind Slice","05":"Flash Slice","73":"Apply Poison","36":"Infiltrate","74":"Rear Smite","22":"Shadow Fall","75":"Assault Stance","13":"Insignia Explosion","76":"Impact Hit","26":"Defiance","77":"Ambush Stance","78":"Defense Break","23":"Aerial Bind","70":"Assault Ambush","37":"Evasion Contract","08":"Evasion Stance","31":"Illusive Clone","27":"Savage Fang","18":"Shadow Walk","14":"Shadowstep","25":"Smoke Bomb","28":"Spiral Slice","39":"Swift Contract","02":"Throw Shadowblade","30":"Triniel's Dagger","79":"Revitalization Contract","80":"Determination","24":"Aerial Slaughter","15":"Frenzied Accord"},"14":{"13":"Snare Shot","02":"Snipe","34":"Tempest Shot","71":"Vigilant Eye","09":"Marking Shot","05":"Drill Dart","33":"Arrow Scattershot","72":"Concentrated Fire","11":"Gale Arrow","17":"Explosion Trap","73":"Wind Vigor","08":"Burst Arrow","74":"Focused Eye","07":"Suppressing Arrow","75":"Hunter's Resolve","01":"Deadshot","76":"Unyielding Resolve","26":"Defiance","77":"Rooting Eye","78":"Melee Fire","12":"Ambush Kick","27":"Arrow Storm","70":"Assault Smite","22":"Bow of Blessing","18":"Ensnaring Trap","36":"Explosive Arrow","06":"Griffon Arrow","15":"Illusory Arrow","35":"Mother Nature's Breath","16":"Sealing Arrow","19":"Stealth","38":"Supporting Fire","31":"Vaizel's Authority","79":"Revitalization Contract","80":"Hunter's Soul"},"15":{"71":"Fire Mark","04":"Firestorm","21":"Flame Arrow","09":"Ice Chain","28":"Bittercold Wind","05":"Blaze","01":"Flame Scattershot","72":"Robe of Earth","15":"Frost","11":"Winter's Shackles","73":"Cold Snap","22":"Frost Burst","74":"Robe of Flame","31":"Wish of Concentration","76":"Absorb Essence","06":"Hellfire","77":"Grace of Resistance","24":"Defiance","75":"Robe of Cold","78":"Grace of Enhancement","23":"Arctic Armor","70":"Assault Bombardment","20":"Cold Storm","14":"Curse: Tree","32":"Delayed Explosion","36":"Divine Burst","40":"Element Enhancement","39":"Fire Wall","12":"Glacial Smite","41":"Hibernation","30":"Lumiel's Space","13":"Soul Freeze","16":"Steel Barrier","79":"Revitalization Contract","80":"Vitality Evaporation"},"16":{"01":"Cold Shock","04":"Combustion","71":"Spirit Strike","10":"Summon: Fire Spirit","11":"Summon: Water Spirit","14":"Jointstrike: Curse","34":"Rapid Scattershot","72":"Spirit Protection","13":"Summon: Earth Spirit","33":"Dimensional Control","73":"Spirit's Descent","12":"Summon: Wind Spirit","74":"Corrode","07":"Soul's Cry","75":"Spirit Revitalization","30":"Elemental Fusion","76":"Mental Focus","20":"Defiance","80":"Consecutive Countercurrent","77":"Spirit Communion","70":"Assault Terror","17":"Command: Proxy","08":"Cry of Terror","22":"Cursed Cloud","19":"Enhance: Spirit's Benediction","37":"Flame Blessing","15":"Jointstrike: Corrode","24":"Jointstrike: Destructive Attack","36":"Kaisinel's Power","26":"Magic Block","23":"Seize Magic","06":"Siphon","25":"Summon: Ancient Spirit","79":"Revitalization Contract","78":"Element Unification","05":"Ashy Call","09":"Magic Backflow"},"17":{"08":"Debilitating Mark","01":"Earth's Retribution","04":"Judgment Thunder","71":"Warm Benediction","15":"Divine Aura","07":"Chain of Torment","37":"Lightning Strike Scattershot","72":"Empyrean Lords' Benediction","09":"Light of Regeneration","35":"Condemnation","73":"Empyrean Lord's Grace","10":"Healing Light","74":"Healing Enhancement","12":"Radiant Recovery","75":"Immortal Veil","06":"Bolt","76":"Heal Block","24":"Defiance","77":"Prayer of Concentration","78":"Earth's Grace","29":"Absolution","70":"Assault Mark","16":"Benevolence","40":"Earth Punishment","41":"Light of Protection","44":"Noble Aura","28":"Power Burst","43":"Prayer of Amplification","19":"Root","27":"Salvation","39":"Summon Resurrection","30":"Voice of Doom","42":"Yustiel's Power","79":"Survival Willpower","80":"Radiant Benediction"},"18":{"71":"Blessing of Life","04":"Incandescent Blow","01":"Onslaught","09":"Rushing Smash","06":"Impactful Crush","10":"Dark Crush","08":"Wave Blow","30":"Gust Rampage","72":"Crossguard","15":"Heat Wave Blow","12":"Recuperation","73":"Protection Circle","21":"Tremor Crush","74":"Inspiring Spell","75":"Attack Preparation","29":"Spinning Strike","76":"Impact Hit","20":"Defiance","77":"Raging Spell","78":"Earth's Promise","70":"Assault Shock","44":"Barrier Spell","23":"Ensnaring Mark","14":"Focused Defense","13":"Fracturing Blow","42":"Guardian Blessing","17":"Healing Touch","24":"Impeding Authority","33":"Marchutan's Wrath","22":"Obliterate","25":"Power of the Storm","16":"Sprint Mantra","19":"Undefeated Mantra","79":"Survival Willpower","80":"Wind's Promise"}};
+function afDecode(raw){const c=String(raw||'').trim().replace(/^["'`]|["'`]$/g,'').replace(/\s+/g,'');const m=c.match(/^af\d+\.(.+)$/);if(!m)return null;const u=b64bytes(m[1]);if(!u)return null;const j=tryJSON(new TextDecoder().decode(u));return j&&j.skills?j:null}
+const afName=code=>{const t=String(code);return (AF_SK[t.slice(0,2)]||{})[t.slice(2,4)]||null};
+function readFlex(){const msg=document.getElementById('flexMsg'),j=afDecode(document.getElementById('flexCode').value);
+ if(!j){msg.innerHTML='<span class="bad">That isn\'t an AionFlex build code.</span> Copy the whole code, starting with af1.';return}
+ const ch=j.character||{},cls=Object.keys(CLASSDATA).find(c=>skn(c)===skn(ch.class))||AF_CLS[String((j.skills[0]||{}).code||'').slice(0,2)];
+ if(!cls||!CLASSDATA[cls]){msg.innerHTML='<span class="bad">Class '+esc(ch.class||'?')+' isn\'t in the calculator.</span>';return}
+ const C=CLASSDATA[cls],msN=C.ms.map(m=>m[0]),slN=C.sl.map(s=>s[0]),plN=PASSIVES[cls]||[],gear={};
+ if(document.getElementById('flexGear').checked)for(const g of j.gear||[])for(const x of g.skillSubStats||[])gear[x.skillId]=(gear[x.skillId]||0)+(+x.level||0);
+ const out={cls,ms:{},sl:{},ic:null,pl:{}},miss=[];
+ for(const k of j.skills){const nm=afName(k.code),lv=(+k.level||0)+(gear[k.code]||0);if(!nm||lv<1){if(!nm&&+k.level>1)miss.push(k.code);continue}
+  if(k.kind==='stigma'){const n=skMatch(slN,nm);if(n)out.sl[n]=cl(lv,1,25);else miss.push(nm);continue}
+  if(k.kind==='passive'){const n=skMatch(plN,nm);if(!n)continue;if(n==='Ironclad Defense')out.ic=cl(lv,1,40);else out.pl[n]=cl(lv,1,40);continue}
+  const n=skMatch(msN,nm);if(n)out.ms[n]={lv:cl(lv,1,40),spec:(k.specs||[]).map(x=>Math.round(+x)-1).filter(i=>i>=0&&i<5)};else if(+k.level>1)miss.push(nm)}
+ if(IMP.to==='opp'){IMP.to='now';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to==='now')}
+ msg.innerHTML=`${esc(ch.name||'?')} · ${esc(cls)} Lv ${ch.level??'?'}${ch.gearScore?' · GS '+ch.gearScore:''}${ch.combatPower?' · CP '+Number(ch.combatPower).toLocaleString():''}${j.observedAt?' · seen '+esc(String(j.observedAt).slice(0,10)):''}${miss.length?' · <span class="mute">not in the calculator: '+esc(miss.join(', '))+'</span>':''}`;
+ showSkFound(out)}
+document.addEventListener('click',e=>{if(e.target.id==='readFlex'){e.stopPropagation();readFlex()}},true);
 function parseText(txt){
  const out={},re=/([A-Za-z][A-Za-z\s\-\.\[\]’']*?)\s*[:=\t ]\s*(-?[\d,]+(?:\.\d+)?)\s*%?/g;let m;
  while((m=re.exec(txt))){let n=m[1].toLowerCase().replace(/\[.*?\]/g,'').replace(/[^a-z ]/g,' ').replace(/\s+/g,' ').trim(),v=Math.abs(parseFloat(m[2].replace(/,/g,'')));
@@ -1738,6 +2104,19 @@ const rb=document.getElementById('resetAll');let rbT=0;
 rb.onclick=()=>{if(!rb.classList.contains('arm')){rb.classList.add('arm');rb.textContent='Click again to reset';clearTimeout(rbT);rbT=setTimeout(()=>{rb.classList.remove('arm');rb.textContent='Reset'},3500);return}
  try{localStorage.removeItem(KEY)}catch(e){}location.reload()};
 const drop=document.getElementById('drop'),files=document.getElementById('files');
+// ---- grabbing stats straight from the game: clipboard paste and window capture
+let CAP=null;const capMsg=t=>{const m=document.getElementById('capMsg');if(m)m.textContent=t};
+async function capShare(){try{CAP=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'window',frameRate:5},audio:false});const v=document.getElementById('capVid');v.srcObject=CAP;await v.play();
+ CAP.getVideoTracks()[0].addEventListener('ended',capStop);for(const id of ['capGrab','capGrab5'])document.getElementById(id).disabled=false;document.getElementById('capStop').hidden=false;document.getElementById('capShare').hidden=true;
+ capMsg('Sharing. Open the stat window in game, then Grab. Each grab is read right away.')}catch(e){capMsg(e&&e.name==='NotAllowedError'?'Sharing was cancelled or isn\'t allowed on this page; on the GitHub version it works in Chrome and Edge.':'Couldn\'t start sharing: '+(e.message||e))}}
+function capStop(){if(CAP)CAP.getTracks().forEach(t=>t.stop());CAP=null;for(const id of ['capGrab','capGrab5'])document.getElementById(id).disabled=true;document.getElementById('capStop').hidden=true;document.getElementById('capShare').hidden=false;capMsg('Stopped sharing.')}
+async function capGrab(){const v=document.getElementById('capVid');if(!CAP||!v.videoWidth){capMsg('Share the game window first.');return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));const f=new File([blob],'game-'+Date.now()+'.png',{type:'image/png'});addFiles([f]);capMsg(`Grabbed (${IMP.files.length}/6). Reading…`);const rb=document.getElementById('readShots');if(rb&&!rb.disabled)rb.click()}
+document.addEventListener('click',e=>{const id=e.target.id;if(id==='capShare'){e.stopPropagation();capShare()}else if(id==='capStop'){e.stopPropagation();capStop()}else if(id==='capGrab'){e.stopPropagation();capGrab()}
+ else if(id==='capGrab5'){e.stopPropagation();let n=5;capMsg('Switch to the game: grabbing in 5…');const iv=setInterval(()=>{n--;if(n>0)capMsg('Grabbing in '+n+'…');else{clearInterval(iv);capGrab()}},1000)}},true);
+document.addEventListener('paste',e=>{const items=[...(e.clipboardData||{}).items||[]].filter(i=>i.type&&i.type.startsWith('image/'));if(!items.length)return;const t=e.target;if(t&&(t.tagName==='TEXTAREA'||t.tagName==='INPUT')&&t.id!=='paste')return;e.preventDefault();
+ if(S.sheet!=='imp')openSheet('imp');const how=document.querySelector('[data-how=shot]');if(how&&how.getAttribute('aria-pressed')!=='true')how.click();
+ addFiles(items.map((it,k)=>{const f=it.getAsFile();return new File([f],'pasted-'+Date.now()+'-'+k+'.png',{type:f.type||'image/png'})}));capMsg(`Pasted (${IMP.files.length}/6). Reading…`);setTimeout(()=>{const rb=document.getElementById('readShots');if(rb&&!rb.disabled)rb.click()},50)});
 function addFiles(list){for(const f of list)if(/^image\/(png|jpeg|webp)$/.test(f.type)&&IMP.files.length<6)IMP.files.push(f);drawThumbs()}
 function drawThumbs(){const th=document.getElementById('thumbs');for(const u of th.querySelectorAll('img'))URL.revokeObjectURL(u.src);th.innerHTML='';
  IMP.files.forEach((f,i)=>{const w=document.createElement('div');w.className='th';const im=document.createElement('img');im.src=URL.createObjectURL(f);im.alt='Screenshot to read';const x=document.createElement('button');x.textContent='×';x.setAttribute('aria-label','Remove screenshot '+(i+1));x.onclick=()=>{IMP.files.splice(i,1);drawThumbs()};w.append(im,x);th.append(w)});
@@ -1753,7 +2132,7 @@ function impWhat(){const sk=IMP.what==='skills';
  for(const x of document.querySelectorAll('#impWhat button'))x.setAttribute('aria-pressed',x.dataset.what===IMP.what);
  const ob=document.querySelector('#impTo [data-to=opp]');ob.disabled=sk;ob.title=sk?'Skill import fills your own builds':'';
  if(sk&&IMP.to==='opp'){IMP.to='now';for(const x of document.querySelectorAll('#impTo button'))x.setAttribute('aria-pressed',x.dataset.to==='now')}
- if(sk){for(const x of document.querySelectorAll('#impHow button'))x.setAttribute('aria-pressed',x.dataset.how==='shot');document.getElementById('howShot').hidden=false;document.getElementById('howPaste').hidden=true}
+ if(sk&&document.querySelector('#impHow [data-how=flex]').getAttribute('aria-pressed')!=='true'){for(const x of document.querySelectorAll('#impHow button'))x.setAttribute('aria-pressed',x.dataset.how==='shot');document.getElementById('howShot').hidden=false;document.getElementById('howPaste').hidden=true}
  document.querySelector('#impHow [data-how=paste]').disabled=sk;
  document.getElementById('dropTxt').innerHTML=sk?'Drop screenshots of your Skills window here, or <u>choose files</u>. The skill list with levels, each skill\'s specialty page, and the stigma page all work.':'Drop your in-game stat screenshots here, or <u>choose files</u>. Main Stats, Sub Stats, PvP and Special screens all work.';
  document.querySelector('#imp h2').textContent=sk?'Import skills':'Import stats';
@@ -1846,10 +2225,10 @@ const opts=Object.keys(PRE).map(k=>`<option>${esc(k)}</option>`).join('');
 document.getElementById('preYou').innerHTML='<option value="">Fill Now with a preset…</option>'+opts;
 document.getElementById('preTry').innerHTML='<option value="">Fill Try with a preset…</option>'+opts;
 const po=document.getElementById('preOpp');po.innerHTML='<option value="">Imported or edited</option>'+opts;
-const clsOpts=CLASSES.map(c=>`<option>${c}</option>`).join('');document.getElementById('oppCls').innerHTML=clsOpts;document.getElementById('myCls').innerHTML=clsOpts;
+const clsOpts=CLASSES.map(c=>`<option>${c}</option>`).join('');document.getElementById('oppCls').innerHTML=clsOpts;document.getElementById('myCls').innerHTML=clsOpts;document.getElementById('hCls').innerHTML=clsOpts;
 document.getElementById('cmpT').checked=!!S.cmp;
-document.body.dataset.view=S.view==='rot'?'rot':'calc';for(const b of document.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===document.body.dataset.view);
-statsEd();attrEd();skillsEd();gearEd();quickEd();oppEd();tabs();render();
+if(S.view==='rot')S.view='calc';document.body.dataset.view=S.view==='pve'?'pve':'calc';for(const b of document.querySelectorAll('button[data-view]'))b.setAttribute('aria-pressed',b.dataset.view===document.body.dataset.view);
+S.sheet='';sheetInit();rtab(S.rtab||'dmg');statsEd();attrEd();skillsEd();gearEd();quickEd();oppEd();render();
 const roC=new ResizeObserver(()=>render());roC.observe(document.getElementById('curve'));
 }
 </script>
